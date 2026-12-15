@@ -163,12 +163,25 @@ export class MenuAnimationsFeature extends Feature {
 
     _animateClose(state) {
         const box = state.menu.box;
+        // A menu closed without animation is hidden before we hear about it,
+        // so there is nothing to animate and the 'hide' reset already ran.
+        if (!state.menu.actor.visible) {
+            this._resetBox(state);
+            return;
+        }
+
         box.ease({
             scale_x: CLOSE_SCALE,
             scale_y: CLOSE_SCALE,
             translation_x: state.kind === 'slide' ? SLIDE_DISTANCE / 2 : 0,
             duration: CLOSE_DURATION,
             mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            onStopped: isFinished => {
+                // If the menu hid before our ease ended, the 'hide' handler
+                // has already run, so put the box back now.
+                if (isFinished && !state.menu.actor.visible)
+                    this._resetBox(state);
+            },
         });
     }
 

@@ -37,25 +37,39 @@
 }
 
 /* Toggles become rounded tiles instead of pills. Colours stay the theme's,
-   so checked toggles keep the accent colour. */
+   so checked toggles keep the accent colour. GNOME 46 and 47 call a toggle
+   with a menu .quick-menu-toggle and its arrow .quick-toggle-arrow; GNOME 48
+   and later call them .quick-toggle-has-menu and .quick-toggle-menu-button. */
 .maclike-qs .quick-toggle,
-.maclike-qs .quick-menu-toggle {
+.maclike-qs .quick-menu-toggle,
+.maclike-qs .quick-toggle-has-menu {
   border-radius: 14px;
 }
 
-.maclike-qs .quick-menu-toggle .quick-toggle:ltr {
+.maclike-qs .quick-menu-toggle .quick-toggle:ltr,
+.maclike-qs .quick-toggle-has-menu .quick-toggle:ltr {
   border-radius: 14px 0 0 14px;
 }
 
-.maclike-qs .quick-menu-toggle .quick-toggle:rtl {
+.maclike-qs .quick-menu-toggle .quick-toggle:rtl,
+.maclike-qs .quick-toggle-has-menu .quick-toggle:rtl {
   border-radius: 0 14px 14px 0;
 }
 
-.maclike-qs .quick-menu-toggle .quick-toggle-arrow:ltr {
+/* GNOME 48+ hides the menu button when there is no menu; the toggle is then
+   the last child and should be fully rounded. */
+.maclike-qs .quick-toggle-has-menu .quick-toggle:ltr:last-child,
+.maclike-qs .quick-toggle-has-menu .quick-toggle:rtl:last-child {
+  border-radius: 14px;
+}
+
+.maclike-qs .quick-menu-toggle .quick-toggle-arrow:ltr,
+.maclike-qs .quick-toggle-has-menu .quick-toggle-menu-button:ltr {
   border-radius: 0 14px 14px 0;
 }
 
-.maclike-qs .quick-menu-toggle .quick-toggle-arrow:rtl {
+.maclike-qs .quick-menu-toggle .quick-toggle-arrow:rtl,
+.maclike-qs .quick-toggle-has-menu .quick-toggle-menu-button:rtl {
   border-radius: 14px 0 0 14px;
 }
 
