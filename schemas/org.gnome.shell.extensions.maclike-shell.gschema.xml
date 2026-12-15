@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.maclike-shell" path="/org/gnome/shell/extensions/maclike-shell/">
+
+    <!-- Blur -->
+    <key name="blur-panel" type="b">
+      <default>true</default>
+      <summary>Blur the top bar</summary>
+      <description>Makes the top bar translucent and blurs whatever is behind it.</description>
+    </key>
+    <key name="blur-overview" type="b">
+      <default>true</default>
+      <summary>Blur the overview background</summary>
+      <description>Shows a blurred copy of the wallpaper behind the Activities overview and the app grid.</description>
+    </key>
+    <key name="blur-popups" type="b">
+      <default>true</default>
+      <summary>Blur Quick Settings and the calendar panel</summary>
+      <description>Adds a frosted blur behind the Quick Settings menu and the date/notification panel.</description>
+    </key>
+    <key name="blur-notifications" type="b">
+      <default>true</default>
+      <summary>Blur notification banners</summary>
+      <description>Adds a frosted blur behind notification banners.</description>
+    </key>
+    <key name="blur-radius" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Blur radius</summary>
+      <description>How strong the blur is, in pixels.</description>
+    </key>
+    <key name="blur-brightness" type="d">
+      <range min="0.2" max="1.0"/>
+      <default>0.85</default>
+      <summary>Blur brightness</summary>
+      <description>Darkens the blurred background. 1.0 keeps it unchanged.</description>
+    </key>
+    <key name="overview-brightness" type="d">
+      <range min="0.2" max="1.0"/>
+      <default>0.6</default>
+      <summary>Overview background brightness</summary>
+      <description>Darkens the blurred wallpaper behind the overview.</description>
+    </key>
+
+    <!-- Top bar -->
+    <key name="disable-menu-switching" type="b">
+      <default>true</default>
+      <summary>Disable menu switching on hover</summary>
+      <description>While a top bar menu is open, hovering another top bar button no longer opens that button's menu. Clicking and keyboard navigation still work.</description>
+    </key>
+    <key name="clock-position" type="s">
+      <choices>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'right'</default>
+      <summary>Clock position</summary>
+      <description>"right" moves the clock to the right end of the top bar like macOS, so the notification panel opens on the right.</description>
+    </key>
+
+    <!-- Look -->
+    <key name="macos-style-panels" type="b">
+      <default>true</default>
+      <summary>macOS-style panels</summary>
+      <description>Restyles Quick Settings like Control Center and the calendar panel like Notification Center: rounded translucent panels with grouped tiles.</description>
+    </key>
+    <key name="panel-corner-radius" type="i">
+      <range min="0" max="40"/>
+      <default>18</default>
+      <summary>Panel corner radius</summary>
+      <description>Corner radius of the restyled panels, in pixels.</description>
+    </key>
+    <key name="panel-opacity" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Panel tint opacity</summary>
+      <description>How opaque the dark tint over the blur is. Lower values look more see-through.</description>
+    </key>
+
+    <!-- Animations -->
+    <key name="animate-quick-settings" type="b">
+      <default>true</default>
+      <summary>Animate Quick Settings</summary>
+      <description>Opens Quick Settings with a macOS-style scale animation from the top bar.</description>
+    </key>
+    <key name="animate-date-menu" type="b">
+      <default>true</default>
+      <summary>Animate the calendar and notification panel</summary>
+      <description>Opens the date/notification panel with a macOS-style animation. With the clock on the right, it slides in from the right edge.</description>
+    </key>
+    <key name="animate-all-menus" type="b">
+      <default>false</default>
+      <summary>Animate all top bar menus</summary>
+      <description>Applies the open animation to every top bar menu, not only Quick Settings and the calendar.</description>
+    </key>
+    <key name="animation-style" type="s">
+      <choices>
+        <choice value="spring"/>
+        <choice value="smooth"/>
+        <choice value="none"/>
+      </choices>
+      <default>'spring'</default>
+      <summary>Animation style</summary>
+      <description>"spring" uses a damped spring with a small bounce like macOS, "smooth" uses an ease-out curve, "none" turns the extra animations off.</description>
+    </key>
+    <key name="animation-duration" type="i">
+      <range min="100" max="1200"/>
+      <default>450</default>
+      <summary>Animation duration</summary>
+      <description>Length of the open animation in milliseconds.</description>
+    </key>
+    <key name="animation-bounce" type="d">
+      <range min="0.0" max="0.6"/>
+      <default>0.18</default>
+      <summary>Spring bounce</summary>
+      <description>How much the spring overshoots. 0 means no overshoot.</description>
+    </key>
+
+    <!-- Notifications -->
+    <key name="macos-notifications" type="b">
+      <default>true</default>
+      <summary>macOS-style notification banners</summary>
+      <description>Shows notification banners at the top right, slides them in from the right and gives them a rounded frosted look.</description>
+    </key>
+  </schema>
+</schemalist>

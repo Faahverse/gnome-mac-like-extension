@@ -1,0 +1,10 @@
+{
+  "uuid": "maclike-shell@local",
+  "name": "Mac-Like Shell",
+  "description": "Makes GNOME Shell look and feel more like macOS: frosted blur for the top bar, overview and menus, macOS-style Quick Settings and Notification Center panels with spring animations, top-right notification banners, and an option to stop menus switching on hover. Every feature can be turned on or off in the settings.",
+  "shell-version": ["46", "47", "48", "49"],
+  "settings-schema": "org.gnome.shell.extensions.maclike-shell",
+  "session-modes": ["user"],
+  "version-name": "1.0.0",
+  "url": "https://github.com/"
+}

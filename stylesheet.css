@@ -1,0 +1,118 @@
+/*
+ * Mac-Like Shell
+ *
+ * Every rule here is scoped to a class that the extension only adds while
+ * the matching feature is on, so nothing changes when a feature is off.
+ * The panels' corner radius and tint come from the settings and are set as
+ * inline style by the extension.
+ */
+
+/* ---- Top bar: translucent so the blur behind it shows ------------------ */
+
+#panel.maclike-translucent-panel {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+#panel.maclike-translucent-panel:overview {
+  background-color: transparent;
+}
+
+/* ---- Blurred popups when the macOS look itself is off ------------------- */
+
+.maclike-blurred-popup {
+  background-color: rgba(36, 36, 38, 0.75);
+}
+
+/* ---- macOS-style panels: shared ------------------------------------------ */
+
+.maclike-panel {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Quick Settings, like Control Center ---------------------------------- */
+
+.maclike-qs.quick-settings {
+  padding: 12px;
+}
+
+/* Toggles become rounded tiles instead of pills. Colours stay the theme's,
+   so checked toggles keep the accent colour. */
+.maclike-qs .quick-toggle,
+.maclike-qs .quick-menu-toggle {
+  border-radius: 14px;
+}
+
+.maclike-qs .quick-menu-toggle .quick-toggle:ltr {
+  border-radius: 14px 0 0 14px;
+}
+
+.maclike-qs .quick-menu-toggle .quick-toggle:rtl {
+  border-radius: 0 14px 14px 0;
+}
+
+.maclike-qs .quick-menu-toggle .quick-toggle-arrow:ltr {
+  border-radius: 0 14px 14px 0;
+}
+
+.maclike-qs .quick-menu-toggle .quick-toggle-arrow:rtl {
+  border-radius: 14px 0 0 14px;
+}
+
+/* Sliders sit in their own module, like Display and Sound in Control Center. */
+.maclike-qs .quick-slider {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 6px 8px;
+}
+
+/* Expanded toggle menus (Wi-Fi list and so on) as a frosted card. */
+.maclike-qs .quick-toggle-menu {
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- Calendar and notifications, like Notification Center --------------- */
+
+.maclike-calendar {
+  padding: 10px;
+}
+
+/* Each section is a widget card. */
+.maclike-calendar .calendar,
+.maclike-calendar .events-button,
+.maclike-calendar .world-clocks-button,
+.maclike-calendar .weather-button,
+.maclike-calendar .message {
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.maclike-calendar .calendar {
+  padding: 6px;
+}
+
+.maclike-calendar .events-button:hover,
+.maclike-calendar .world-clocks-button:hover,
+.maclike-calendar .weather-button:hover,
+.maclike-calendar .message:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.maclike-calendar .events-button:active,
+.maclike-calendar .world-clocks-button:active,
+.maclike-calendar .weather-button:active,
+.maclike-calendar .message:active {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+/* ---- Notification banners --------------------------------------------- */
+
+.message.maclike-banner {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.3);
+}
+
+.message.maclike-banner:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
