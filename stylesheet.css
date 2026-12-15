@@ -120,6 +120,21 @@
   background-color: rgba(255, 255, 255, 0.18);
 }
 
+/* GNOME 48+ stacks notifications from one app into a group, with the older
+   ones peeking out behind the newest. See-through cards would show the
+   stacked text through each other, so cards in a group are solid. */
+.maclike-calendar .message-notification-group .message {
+  background-color: rgb(58, 58, 62);
+}
+
+.maclike-calendar .message-notification-group .message:hover {
+  background-color: rgb(68, 68, 72);
+}
+
+.maclike-calendar .message-notification-group .message:active {
+  background-color: rgb(76, 76, 80);
+}
+
 /* ---- Notification banners --------------------------------------------- */
 
 .message.maclike-banner {

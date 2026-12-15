@@ -2,7 +2,7 @@
 
 A GNOME Shell extension that makes GNOME look and feel more like macOS (the Big Sur to Sonoma style, with frosted blur and no Liquid Glass). It does the work of several extensions in one, and every feature can be switched off in its settings window.
 
-Supports GNOME Shell 46, 47, 48 and 49.
+Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 ## Features
 
@@ -27,7 +27,7 @@ Supports GNOME Shell 46, 47, 48 and 49.
 - The calendar panel slides in from the right edge.
 - Optional: the same animation for every top bar menu.
 - Choose spring, smooth or none, and set the duration and bounce.
-- Follows GNOME's "Reduce animation" setting.
+- Follows GNOME's Animations setting, and Reduce Motion on GNOME 51.
 
 **Notifications**
 - Banners appear at the top right and slide in from the edge, with the frosted macOS look.
@@ -76,27 +76,27 @@ GNOME 46, 47 and 48:
 dbus-run-session -- gnome-shell --nested --wayland
 ```
 
-GNOME 49:
+GNOME 49, 50 and 51:
 
 ```sh
-dbus-run-session -- gnome-shell --devkit
+dbus-run-session -- gnome-shell --devkit --wayland
 ```
 
 In the nested shell's terminal, enable the extension with `gnome-extensions enable maclike-shell@local`. Errors show up in the terminal you started it from, or with `journalctl -f -o cat /usr/bin/gnome-shell` on a real session.
 
 ## What was tested
 
-Tested on GNOME Shell 46.0 (Mutter 46.2) in a headless session with software rendering:
+Tested on GNOME Shell 46.0, 50.1 and 51.0, each in a headless session with software rendering:
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
 - Top bar, overview, Quick Settings, calendar and banner blur appear, checked with screenshots.
-- Hover switching is blocked when the setting is on, works again when it's off, and keyboard switching still works.
+- Hover switching is blocked when the setting is on and works again when it's off, using a simulated mouse. Keyboard switching still works.
 - Spring and slide animations run and settle where they should. Closing resets the menus.
 - Changing settings while running reloads each feature cleanly.
 - Disabling the extension puts everything back as it was, and re-enabling works.
 - The settings window opens with its three pages.
 
 Not tested:
-- GNOME 47, 48 and 49. The code only uses APIs that exist in 46 and should work on later versions, but it hasn't been run there.
+- GNOME 47, 48 and 49. The code only uses APIs that exist in 46 and in 50 and 51, so they should work, but they haven't been run.
 - A real GPU, multiple monitors, HiDPI scaling and the light theme.
 - Toggling every control in the settings window by hand.
 
