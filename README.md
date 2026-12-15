@@ -51,7 +51,7 @@ Open the settings with `gnome-extensions prefs maclike-shell@local` or from the 
 ### From source
 
 ```sh
-git clone https://github.com/sawal-timsina/gnome-mac-like-extension.git
+git clone https://github.com/Faahverse/gnome-mac-like-extension.git
 cd gnome-mac-like-extension
 bash build.sh
 gnome-extensions install --force dist/maclike-shell@local.shell-extension.zip
