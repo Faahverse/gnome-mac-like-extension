@@ -9,7 +9,9 @@ import {BlurFeature} from './features/blur.js';
 import {ClockPositionFeature} from './features/clockPosition.js';
 import {MenuAnimationsFeature} from './features/menuAnimations.js';
 import {MenuSwitchingFeature} from './features/menuSwitching.js';
+import {NotificationCenterFeature} from './features/notificationCenter.js';
 import {NotificationsFeature} from './features/notifications.js';
+import {PanelSpacingFeature} from './features/panelSpacing.js';
 import {PanelStyleFeature} from './features/panelStyle.js';
 
 export default class MacLikeShellExtension extends Extension {
@@ -20,7 +22,9 @@ export default class MacLikeShellExtension extends Extension {
         // animations read where it is, and styles go on before the blur.
         this._features = [
             new ClockPositionFeature(this._settings),
+            new PanelSpacingFeature(this._settings),
             new PanelStyleFeature(this._settings),
+            new NotificationCenterFeature(this._settings),
             new BlurFeature(this._settings),
             new MenuSwitchingFeature(this._settings),
             new MenuAnimationsFeature(this._settings),

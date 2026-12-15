@@ -7,7 +7,12 @@
  * inline style by the extension.
  */
 
-/* ---- Top bar: translucent so the blur behind it shows ------------------ */
+/* ---- Top bar: see-through so the blur behind it shows ------------------ */
+
+#panel.maclike-transparent-panel {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
 
 #panel.maclike-translucent-panel {
   background-color: rgba(0, 0, 0, 0.3);
@@ -17,10 +22,32 @@
   background-color: transparent;
 }
 
-/* ---- Blurred popups when the macOS look itself is off ------------------- */
+/* ---- Dock (Dash to Dock, Ubuntu Dock): glass instead of a solid fill ----- */
 
+.maclike-transparent-dock .dash-background {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+}
+
+/* ---- Blurred popups: translucent fills so the blur shows ---------------- */
+
+.maclike-blurred-popup.popup-menu-content,
+.maclike-blurred-popup.message,
+.maclike-blurred-popup.notification-banner,
+.maclike-blurred-popup.switcher-list,
+.maclike-blurred-popup.osd-window,
 .maclike-blurred-popup {
-  background-color: rgba(36, 36, 38, 0.75);
+  background-color: rgba(36, 36, 40, 0.62);
+}
+
+.maclike-blurred-popup.message:hover,
+.maclike-blurred-popup.notification-banner:hover {
+  background-color: rgba(52, 52, 56, 0.66);
+}
+
+.maclike-blurred-folder.app-folder-dialog {
+  background-color: rgba(40, 40, 44, 0.45);
 }
 
 /* ---- macOS-style panels: shared ------------------------------------------ */
@@ -144,4 +171,33 @@
 
 .message.maclike-banner:hover {
   border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---- Notification Center layout: one column, notifications on top ------ */
+/* The gap between cards comes from the settings (see notificationCenter.js). */
+
+.maclike-nc .message-list {
+  width: 0;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-width: 0 !important;
+}
+
+.maclike-nc .datemenu-calendar-column {
+  margin: 0 !important;
+}
+
+.maclike-nc .message-view,
+.maclike-nc .message-list-sections {
+  margin: 0 !important;
+}
+
+.maclike-nc .message-list .message-list-placeholder > StIcon {
+  icon-size: 32px;
+  margin-bottom: 4px;
+}
+
+.maclike-nc .message-list-controls {
+  padding: 6px 0 0 0;
 }

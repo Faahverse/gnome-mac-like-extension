@@ -46,9 +46,20 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         topBar.add(comboRow(settings, 'clock-position', _('Clock position'),
             _('On the right, the notification panel opens on the right like macOS'),
             [['center', _('Center')], ['right', _('Right, like macOS')]]));
+        topBar.add(spinRow(settings, 'panel-button-spacing',
+            _('Space between buttons'), _('In pixels, for example between Quick Settings and the clock'),
+            0, 32, 1, 0));
         page.add(topBar);
 
-        const notifications = new Adw.PreferencesGroup({title: _('Notifications')});
+        const center = new Adw.PreferencesGroup({title: _('Notification Center')});
+        center.add(switchRow(settings, 'notification-center-layout',
+            _('Notifications above the calendar'),
+            _('One column, like Notification Center on macOS')));
+        center.add(spinRow(settings, 'notification-center-spacing',
+            _('Gap between cards'), _('In pixels, between notifications and widgets'), 0, 32, 1, 0));
+        page.add(center);
+
+        const notifications = new Adw.PreferencesGroup({title: _('Notification banners')});
         notifications.add(switchRow(settings, 'macos-notifications',
             _('macOS-style banners'),
             _('Show banners at the top right and slide them in from the right')));
@@ -63,24 +74,60 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             icon_name: 'weather-fog-symbolic',
         });
 
-        const where = new Adw.PreferencesGroup({
-            title: _('Where to blur'),
-            description: _('Frosted blur like earlier macOS versions'),
-        });
-        where.add(switchRow(settings, 'blur-panel', _('Top bar'), null));
-        where.add(switchRow(settings, 'blur-overview', _('Overview and app grid'), null));
-        where.add(switchRow(settings, 'blur-popups', _('Quick Settings and calendar'), null));
-        where.add(switchRow(settings, 'blur-notifications', _('Notification banners'), null));
-        page.add(where);
+        const blurTypes = [
+            ['static', _('Static (wallpaper, fast)')],
+            ['dynamic', _('Dynamic (shows windows behind)')],
+        ];
 
-        const strength = new Adw.PreferencesGroup({title: _('Strength')});
-        strength.add(spinRow(settings, 'blur-radius',
-            _('Blur radius'), _('In pixels'), 0, 100, 1, 0));
-        strength.add(spinRow(settings, 'blur-brightness',
-            _('Brightness'), _('For the top bar, menus and banners'), 0.2, 1, 0.05, 2));
-        strength.add(spinRow(settings, 'overview-brightness',
-            _('Overview brightness'), _('For the wallpaper behind the overview'), 0.2, 1, 0.05, 2));
-        page.add(strength);
+        const shell = new Adw.PreferencesGroup({
+            title: _('Top bar, dock and overview'),
+            description: _('Works like Blur my Shell: a blurred copy of the wallpaper by default'),
+        });
+        shell.add(spinRow(settings, 'blur-sigma',
+            _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
+        shell.add(spinRow(settings, 'blur-brightness',
+            _('Brightness'), _('Lower is darker'), 0, 1, 0.05, 2));
+        page.add(shell);
+
+        const panel = new Adw.PreferencesGroup({title: _('Top bar')});
+        panel.add(switchRow(settings, 'blur-panel', _('Blur the top bar'), null));
+        panel.add(comboRow(settings, 'panel-blur-mode', _('Blur type'), null, blurTypes));
+        panel.add(switchRow(settings, 'panel-transparent',
+            _('Transparent background'), _('Only the blur shows behind the bar')));
+        panel.add(switchRow(settings, 'panel-unblur-in-overview',
+            _('Remove blur in the overview'), _('The overview background is blurred already')));
+        page.add(panel);
+
+        const dock = new Adw.PreferencesGroup({
+            title: _('Dock'),
+            description: _('Dash to Dock and Ubuntu Dock'),
+        });
+        dock.add(switchRow(settings, 'blur-dock', _('Blur the dock'), null));
+        dock.add(comboRow(settings, 'dock-blur-mode', _('Blur type'), null, blurTypes));
+        dock.add(switchRow(settings, 'dock-transparent',
+            _('Glass background'), _('Replaces the dock background with a faint tint')));
+        page.add(dock);
+
+        const overview = new Adw.PreferencesGroup({title: _('Overview')});
+        overview.add(switchRow(settings, 'blur-overview', _('Overview and app grid'), null));
+        overview.add(switchRow(settings, 'blur-app-folders', _('App folders'), null));
+        page.add(overview);
+
+        const popups = new Adw.PreferencesGroup({
+            title: _('Menus and popups'),
+            description: _('Live blur behind them, with rounded corners'),
+        });
+        popups.add(switchRow(settings, 'blur-popups', _('Quick Settings and calendar'), null));
+        popups.add(switchRow(settings, 'blur-menus',
+            _('Other menus'), _('Top bar indicators, app menus and right-click menus')));
+        popups.add(switchRow(settings, 'blur-notifications', _('Notification banners'), null));
+        popups.add(switchRow(settings, 'blur-switchers', _('Alt+Tab switcher'), null));
+        popups.add(switchRow(settings, 'blur-osd', _('Volume and brightness pop-ups'), null));
+        popups.add(spinRow(settings, 'popup-sigma',
+            _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
+        popups.add(spinRow(settings, 'popup-brightness',
+            _('Brightness'), _('Lower is darker'), 0, 1, 0.05, 2));
+        page.add(popups);
 
         return page;
     }

@@ -6,20 +6,22 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 ## Features
 
-**Blur (like Blur my Shell)**
-- Frosted top bar.
-- Blurred wallpaper behind the overview.
-- Frosted Quick Settings and calendar menus.
-- Frosted notification banners.
-- Adjustable blur radius and brightness.
+**Blur (works like Blur my Shell)**
+- Top bar and dock: choose **static** blur (a blurred copy of the wallpaper lined up behind them, cheap and the default, as in Blur my Shell) or **dynamic** blur (blurs whatever is behind them, windows included).
+- Docks: Dash to Dock and Ubuntu Dock, with an optional glass background. The blur follows the dock when it moves or is rebuilt.
+- Overview and app grid: blurred wallpaper behind them. The top bar blur fades out in the overview.
+- App folders.
+- Live, rounded blur behind Quick Settings, the calendar, every other top bar and right-click menu, notification banners, Alt+Tab and other switchers, and the volume and brightness pop-ups.
+- Separate strength (sigma) and brightness for the bar, dock and overview, and for menus and pop-ups. Each part can be switched off.
 
 **Top bar**
 - Stops menus switching when you hover another top bar button while a menu is open. Keyboard navigation (arrow keys) still moves between menus.
 - Optional macOS clock position: moves the clock to the right edge, so the calendar and notifications open on the right like Notification Center.
+- Adjustable space between top bar buttons, such as Quick Settings and the clock.
 
 **macOS-style panels**
 - Quick Settings becomes a rounded, translucent Control Center with grouped tiles.
-- The calendar and notification list becomes a Notification Center with rounded cards.
+- The calendar and notification list becomes a Notification Center with rounded cards: notifications sit at the top and the calendar below them, like macOS, with an adjustable gap between the widgets and between notifications.
 - Adjustable corner radius and tint opacity.
 
 **Animations**
@@ -86,9 +88,12 @@ In the nested shell's terminal, enable the extension with `gnome-extensions enab
 
 ## What was tested
 
-Tested on GNOME Shell 46.0, 50.1 and 51.0, each in a headless session with software rendering:
+Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version), each in a headless session with software rendering and Ubuntu Dock installed:
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
-- Top bar, overview, Quick Settings, calendar and banner blur appear, checked with screenshots.
+- Static and dynamic blur on the top bar and Ubuntu Dock, lined up with the wallpaper, checked with screenshots.
+- Overview, Quick Settings, calendar and banner blur, with rounded corners, checked with screenshots.
+- Notifications above the calendar, and the gap setting changes the spacing.
+- Top bar button spacing applies and clears.
 - Hover switching is blocked when the setting is on and works again when it's off, using a simulated mouse. Keyboard switching still works.
 - Spring and slide animations run and settle where they should. Closing resets the menus.
 - Changing settings while running reloads each feature cleanly.
@@ -96,13 +101,16 @@ Tested on GNOME Shell 46.0, 50.1 and 51.0, each in a headless session with softw
 - The settings window opens with its three pages.
 
 Not tested:
-- GNOME 47, 48 and 49. The code only uses APIs that exist in 46 and in 50 and 51, so they should work, but they haven't been run.
+- This version on GNOME 46 to 49. The blur code uses only APIs that exist in 46, 50 and 51, so they should work, but they haven't been run.
+- Dash to Dock itself (Ubuntu Dock is built from the same code), app folders, switchers and volume pop-ups were not checked on screen.
 - A real GPU, multiple monitors, HiDPI scaling and the light theme.
 - Toggling every control in the settings window by hand.
 
 ## Known limits
 
-- GNOME's background blur is rectangular, so the blur behind rounded panels has square corners. The panel tint hides most of it.
+- Not included from Blur my Shell: lock screen and screenshot blur, the power-saving toggle, and making the top bar solid when a window touches it.
+- Dynamic blur redraws the blur every frame something behind it changes, so it costs more than static blur, as in Blur my Shell.
+- No code from Blur my Shell is used. The blur is written from scratch.
 - With hover switching turned off, clicking another top bar button while a menu is open closes the open menu. Click again to open the new one.
 
 ## Before publishing on extensions.gnome.org

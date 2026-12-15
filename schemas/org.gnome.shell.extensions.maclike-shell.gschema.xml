@@ -3,43 +3,107 @@
   <schema id="org.gnome.shell.extensions.maclike-shell" path="/org/gnome/shell/extensions/maclike-shell/">
 
     <!-- Blur -->
+    <key name="blur-sigma" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Blur strength</summary>
+      <description>Blur sigma, in pixels, for the top bar, docks, overview and app folders.</description>
+    </key>
+    <key name="blur-brightness" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Blur brightness</summary>
+      <description>Darkens the blur behind the top bar, docks, overview and app folders. 1.0 keeps it unchanged.</description>
+    </key>
+    <key name="popup-sigma" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Popup blur strength</summary>
+      <description>Blur sigma, in pixels, for menus, Quick Settings, the calendar panel, notifications, the window switcher and on-screen displays.</description>
+    </key>
+    <key name="popup-brightness" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.8</default>
+      <summary>Popup blur brightness</summary>
+      <description>Darkens the blur behind menus and other popups. 1.0 keeps it unchanged.</description>
+    </key>
     <key name="blur-panel" type="b">
       <default>true</default>
       <summary>Blur the top bar</summary>
-      <description>Makes the top bar translucent and blurs whatever is behind it.</description>
+      <description>Puts a blur behind the top bar.</description>
+    </key>
+    <key name="panel-blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+      <summary>Top bar blur type</summary>
+      <description>"static" blurs a copy of the wallpaper (fast). "dynamic" blurs whatever is behind the bar, windows included.</description>
+    </key>
+    <key name="panel-unblur-in-overview" type="b">
+      <default>true</default>
+      <summary>Remove the top bar blur in the overview</summary>
+      <description>Fades the top bar blur out while the overview is open, where the overview background is already blurred.</description>
+    </key>
+    <key name="panel-transparent" type="b">
+      <default>true</default>
+      <summary>Transparent top bar</summary>
+      <description>Removes the top bar background so only the blur shows. When off, a light dark tint stays.</description>
     </key>
     <key name="blur-overview" type="b">
       <default>true</default>
       <summary>Blur the overview background</summary>
-      <description>Shows a blurred copy of the wallpaper behind the Activities overview and the app grid.</description>
+      <description>Shows a blurred copy of the wallpaper behind the overview and the app grid.</description>
+    </key>
+    <key name="blur-dock" type="b">
+      <default>true</default>
+      <summary>Blur the dock</summary>
+      <description>Puts a blur behind Dash to Dock and Ubuntu Dock.</description>
+    </key>
+    <key name="dock-blur-mode" type="s">
+      <choices>
+        <choice value="static"/>
+        <choice value="dynamic"/>
+      </choices>
+      <default>'static'</default>
+      <summary>Dock blur type</summary>
+      <description>"static" blurs a copy of the wallpaper (fast). "dynamic" blurs whatever is behind the dock, windows included.</description>
+    </key>
+    <key name="dock-transparent" type="b">
+      <default>true</default>
+      <summary>Transparent dock background</summary>
+      <description>Replaces the dock background with a faint glass tint so the blur shows.</description>
+    </key>
+    <key name="blur-app-folders" type="b">
+      <default>true</default>
+      <summary>Blur app folders</summary>
+      <description>Puts a blur behind open app folders in the app grid.</description>
     </key>
     <key name="blur-popups" type="b">
       <default>true</default>
       <summary>Blur Quick Settings and the calendar panel</summary>
-      <description>Adds a frosted blur behind the Quick Settings menu and the date/notification panel.</description>
+      <description>Puts a live blur behind the Quick Settings menu and the date and notification panel.</description>
+    </key>
+    <key name="blur-menus" type="b">
+      <default>true</default>
+      <summary>Blur menus</summary>
+      <description>Puts a live blur behind other menus: top bar indicators, app menus and right-click menus.</description>
     </key>
     <key name="blur-notifications" type="b">
       <default>true</default>
       <summary>Blur notification banners</summary>
-      <description>Adds a frosted blur behind notification banners.</description>
+      <description>Puts a live blur behind notification banners.</description>
     </key>
-    <key name="blur-radius" type="i">
-      <range min="0" max="100"/>
-      <default>30</default>
-      <summary>Blur radius</summary>
-      <description>How strong the blur is, in pixels.</description>
+    <key name="blur-switchers" type="b">
+      <default>true</default>
+      <summary>Blur the window switcher</summary>
+      <description>Puts a live blur behind the Alt+Tab and other switchers.</description>
     </key>
-    <key name="blur-brightness" type="d">
-      <range min="0.2" max="1.0"/>
-      <default>0.85</default>
-      <summary>Blur brightness</summary>
-      <description>Darkens the blurred background. 1.0 keeps it unchanged.</description>
-    </key>
-    <key name="overview-brightness" type="d">
-      <range min="0.2" max="1.0"/>
-      <default>0.6</default>
-      <summary>Overview background brightness</summary>
-      <description>Darkens the blurred wallpaper behind the overview.</description>
+    <key name="blur-osd" type="b">
+      <default>true</default>
+      <summary>Blur on-screen displays</summary>
+      <description>Puts a live blur behind the volume and brightness pop-ups.</description>
     </key>
 
     <!-- Top bar -->
@@ -56,6 +120,12 @@
       <default>'right'</default>
       <summary>Clock position</summary>
       <description>"right" moves the clock to the right end of the top bar like macOS, so the notification panel opens on the right.</description>
+    </key>
+    <key name="panel-button-spacing" type="i">
+      <range min="0" max="32"/>
+      <default>0</default>
+      <summary>Space between top bar buttons</summary>
+      <description>Gap, in pixels, between the buttons in the top bar, for example between Quick Settings and the clock. 0 keeps GNOME's spacing.</description>
     </key>
 
     <!-- Look -->
@@ -121,6 +191,19 @@
       <default>true</default>
       <summary>macOS-style notification banners</summary>
       <description>Shows notification banners at the top right, slides them in from the right and gives them a rounded frosted look.</description>
+    </key>
+
+    <!-- Notification Center -->
+    <key name="notification-center-layout" type="b">
+      <default>true</default>
+      <summary>Notification Center layout</summary>
+      <description>Shows notifications above the calendar and widgets in one column, like macOS.</description>
+    </key>
+    <key name="notification-center-spacing" type="i">
+      <range min="0" max="32"/>
+      <default>12</default>
+      <summary>Gap between cards</summary>
+      <description>Gap, in pixels, between notifications and between the calendar panel widgets.</description>
     </key>
   </schema>
 </schemalist>
