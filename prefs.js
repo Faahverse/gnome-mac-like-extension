@@ -60,7 +60,7 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
     _blurPage(settings) {
         const page = new Adw.PreferencesPage({
             title: _('Blur'),
-            icon_name: 'image-filter-symbolic',
+            icon_name: 'weather-fog-symbolic',
         });
 
         const where = new Adw.PreferencesGroup({

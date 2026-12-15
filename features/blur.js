@@ -9,6 +9,7 @@
 //   overview gets its own wallpaper copy, blurred this way, placed at the
 //   bottom of the overview so the app grid and workspaces sit on top of it.
 
+import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -20,6 +21,12 @@ import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
 
 const EFFECT_NAME = 'maclike-shell-blur';
+
+// The top bar and the menus' outer BoxPointer draw themselves into an
+// offscreen buffer (OffscreenRedirect.ALWAYS). A background blur inside such
+// an actor only sees that empty buffer, not the screen behind it, so the
+// redirect is turned off while the blur is on and restored afterwards.
+const NO_REDIRECT = Clutter.OffscreenRedirect.NONE;
 
 export class BlurFeature extends Feature {
     static keys = [
@@ -50,6 +57,7 @@ export class BlurFeature extends Feature {
         this._styled = new Set(); // [actor, styleClass] pairs, as strings below
         this._overviewGroup = null;
         this._overviewManagers = [];
+        this._redirects = new Map(); // actor -> original offscreen redirect
 
         const s = this.settings;
         if (s.get_boolean('blur-panel'))
@@ -77,6 +85,10 @@ export class BlurFeature extends Feature {
         for (const {actor, styleClass} of this._styled ?? [])
             actor.remove_style_class_name(styleClass);
         this._styled = null;
+
+        for (const [actor, redirect] of this._redirects ?? [])
+            actor.set_offscreen_redirect(redirect);
+        this._redirects = null;
 
         for (const manager of this._overviewManagers ?? [])
             manager.destroy();
@@ -125,6 +137,18 @@ export class BlurFeature extends Feature {
         });
     }
 
+    _disableRedirect(actor) {
+        if (!actor || this._redirects.has(actor))
+            return;
+
+        this._redirects.set(actor, actor.get_offscreen_redirect());
+        actor.set_offscreen_redirect(NO_REDIRECT);
+        this._signals.connect(actor, 'destroy', () => {
+            this._redirects?.delete(actor);
+            this._signals?.disconnectFrom(actor);
+        });
+    }
+
     _addStyle(actor, styleClass) {
         if (!actor)
             return;
@@ -138,6 +162,7 @@ export class BlurFeature extends Feature {
         this._addBlur(Main.panel, Shell.BlurMode.BACKGROUND,
             this.settings.get_double('blur-brightness'));
         this._addStyle(Main.panel, 'maclike-translucent-panel');
+        this._disableRedirect(Main.panel);
     }
 
     // --- overview ----------------------------------------------------------
@@ -178,11 +203,14 @@ export class BlurFeature extends Feature {
         const area = Main.panel.statusArea;
         const brightness = this.settings.get_double('blur-brightness');
 
-        for (const box of [area.quickSettings?.menu?.box, area.dateMenu?.menu?.box]) {
-            if (!box)
+        for (const menu of [area.quickSettings?.menu, area.dateMenu?.menu]) {
+            if (!menu?.box || !menu.actor)
                 continue;
-            this._addBlur(box, Shell.BlurMode.BACKGROUND, brightness);
-            this._addStyle(box, 'maclike-blurred-popup');
+            this._addBlur(menu.box, Shell.BlurMode.BACKGROUND, brightness);
+            this._addStyle(menu.box, 'maclike-blurred-popup');
+            // Quick Settings wraps its BoxPointer in another actor, so
+            // look for the BoxPointer itself first.
+            this._disableRedirect(menu._boxPointer ?? menu.actor);
         }
     }
 
