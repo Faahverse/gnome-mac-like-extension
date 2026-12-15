@@ -205,5 +205,32 @@
       <summary>Gap between cards</summary>
       <description>Gap, in pixels, between notifications and between the calendar panel widgets.</description>
     </key>
+
+    <!-- Control Center (Quick Settings split like macOS) -->
+    <key name="control-center-split" type="b">
+      <default>true</default>
+      <summary>Control Center top bar menus</summary>
+      <description>Lets Quick Settings items have their own top bar menus, and lets Quick Settings items be reordered and removed.</description>
+    </key>
+    <key name="control-center-single-icon" type="b">
+      <default>true</default>
+      <summary>One Control Center icon</summary>
+      <description>Shows one Control Center icon for Quick Settings instead of a row of status icons. Camera, microphone, location and screen sharing icons stay.</description>
+    </key>
+    <key name="control-center-order" type="as">
+      <default>['wifi', 'wired', 'bluetooth', 'vpn', 'airplane-mode', 'do-not-disturb', 'sound', 'microphone', 'brightness', 'battery', 'power-mode', 'night-light', 'dark-style', 'keyboard-brightness', 'auto-rotate']</default>
+      <summary>Control Center order</summary>
+      <description>Order of the items, used for the top bar menus and inside Quick Settings.</description>
+    </key>
+    <key name="control-center-top-bar" type="as">
+      <default>['wifi', 'bluetooth', 'sound', 'battery']</default>
+      <summary>Items with their own top bar menu</summary>
+      <description>Ids of the items shown as their own menu in the top bar.</description>
+    </key>
+    <key name="control-center-hidden" type="as">
+      <default>[]</default>
+      <summary>Items removed from Quick Settings</summary>
+      <description>Ids of the items not shown inside Quick Settings.</description>
+    </key>
   </schema>
 </schemalist>

@@ -7,6 +7,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {BlurFeature} from './features/blur.js';
 import {ClockPositionFeature} from './features/clockPosition.js';
+import {ControlCenterFeature} from './features/controlCenter.js';
 import {MenuAnimationsFeature} from './features/menuAnimations.js';
 import {MenuSwitchingFeature} from './features/menuSwitching.js';
 import {NotificationCenterFeature} from './features/notificationCenter.js';
@@ -22,6 +23,7 @@ export default class MacLikeShellExtension extends Extension {
         // animations read where it is, and styles go on before the blur.
         this._features = [
             new ClockPositionFeature(this._settings),
+            new ControlCenterFeature(this._settings),
             new PanelSpacingFeature(this._settings),
             new PanelStyleFeature(this._settings),
             new NotificationCenterFeature(this._settings),

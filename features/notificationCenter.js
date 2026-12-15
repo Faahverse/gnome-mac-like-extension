@@ -1,19 +1,27 @@
-// Notification Center layout for the calendar panel, like macOS: one column
-// with the notifications on top and the calendar, events, world clocks and
-// weather widgets below, with an even gap between every card.
+// The calendar popup made to look and work like Notification Center in
+// macOS Sequoia: one column of separate frosted cards floating over the
+// desktop, with no panel behind them. Notifications sit at the top, and the
+// date, month, events, world clocks and weather widgets follow below, with
+// an even gap between every card.
 //
 // GNOME puts the notification list and the calendar column side by side in
 // one horizontal box. This turns that box vertical (the notification list is
-// already its first child, so it ends up on top) and restores it on disable.
+// already its first child, so it ends up on top), makes the popup itself
+// see-through, and gives every card its own live blur. All of it is undone
+// on disable.
 
 import Clutter from 'gi://Clutter';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {MacBlurEffect, trackPaintedViews, untrackPaintedViews} from '../lib/blurEffect.js';
 import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {Feature} from '../lib/feature.js';
+import {SignalManager} from '../lib/signals.js';
 
 const LAYOUT_CLASS = 'maclike-nc';
+const EFFECT_NAME = 'maclike-nc-blur';
 
 function isVertical(box) {
     if (box.orientation !== undefined)
@@ -31,8 +39,18 @@ function setVertical(box, vertical) {
     }
 }
 
+function* descendants(actor) {
+    for (const child of actor.get_children()) {
+        yield child;
+        yield* descendants(child);
+    }
+}
+
 export class NotificationCenterFeature extends Feature {
-    static keys = ['notification-center-layout', 'notification-center-spacing'];
+    static keys = [
+        'notification-center-layout', 'notification-center-spacing',
+        'blur-popups', 'popup-sigma', 'popup-brightness',
+    ];
 
     constructor(settings) {
         super('notification-center', settings);
@@ -49,21 +67,64 @@ export class NotificationCenterFeature extends Feature {
         if (!area || !dateMenu.menu?.box)
             throw new Error('calendar panel layout not found');
 
+        this._signals = new SignalManager();
+        this._effects = new Set();
+        this._redirects = new Map();
+        this._fades = [];
+        this._watched = new Set();
+
+        this._dateMenu = dateMenu;
         this._area = area;
         this._menuBox = dateMenu.menu.box;
         this._wasVertical = isVertical(area);
         setVertical(area, true);
-        // Notifications first, then the calendar column.
+        // Notifications first, then the widgets.
         area.set_child_at_index(messageList, 0);
         this._menuBox.add_style_class_name(LAYOUT_CLASS);
 
+        // macOS shows nothing at all when there are no notifications.
+        this._placeholder = messageList._placeholder ?? null;
+        if (this._placeholder) {
+            this._placeholderOpacity = this._placeholder.opacity;
+            this._placeholder.opacity = 0;
+            this._placeholder.set_height(0);
+        }
+
         this._stylesheet = new DynamicStylesheet('notification-center');
         this._stylesheet.load(this._gapCss(this.settings.get_int('notification-center-spacing')));
+
+        if (this.settings.get_boolean('blur-popups'))
+            this._setUpBlur();
     }
 
     disable() {
+        this._signals?.disconnectAll();
+        this._signals = null;
+        this._watched = null;
+
+        for (const actor of this._effects ?? [])
+            actor.remove_effect_by_name(EFFECT_NAME);
+        if (this._blurTracked)
+            untrackPaintedViews();
+        this._blurTracked = false;
+        this._effects = null;
+
+        for (const [actor, redirect] of this._redirects ?? [])
+            actor.set_offscreen_redirect(redirect);
+        this._redirects = null;
+
+        for (const view of this._fades ?? [])
+            view.add_style_class_name('vfade');
+        this._fades = null;
+
         this._stylesheet?.unload();
         this._stylesheet = null;
+
+        if (this._placeholder) {
+            this._placeholder.set_height(-1);
+            this._placeholder.opacity = this._placeholderOpacity ?? 255;
+        }
+        this._placeholder = null;
 
         this._menuBox?.remove_style_class_name(LAYOUT_CLASS);
         this._menuBox = null;
@@ -71,6 +132,83 @@ export class NotificationCenterFeature extends Feature {
         if (this._area)
             setVertical(this._area, this._wasVertical);
         this._area = null;
+        this._dateMenu = null;
+    }
+
+    // --- blur behind every card ---
+
+    _setUpBlur() {
+        const dateMenu = this._dateMenu;
+        const menu = dateMenu.menu;
+        trackPaintedViews();
+        this._blurTracked = true;
+
+        // A live blur reads what is drawn under it. Anything drawn through an
+        // offscreen buffer first (fading menus, the scroll fade) would hide
+        // the desktop from it, so those are switched off here.
+        this._noOffscreen(menu._boxPointer ?? menu.actor);
+        for (const actor of descendants(this._menuBox)) {
+            if (actor instanceof St.ScrollView && actor.has_style_class_name('vfade')) {
+                actor.remove_style_class_name('vfade');
+                this._fades.push(actor);
+            }
+        }
+
+        // The widget cards.
+        for (const card of [
+            dateMenu._date, dateMenu._calendar, dateMenu._eventsItem,
+            dateMenu._clocksItem, dateMenu._weatherItem,
+        ])
+            this._addBlur(card);
+
+        // The notifications come and go, so look for them each time the
+        // popup opens and whenever one is added while it is open.
+        this._signals.connect(menu, 'open-state-changed', (_m, open) => {
+            if (open)
+                this._blurMessages();
+        });
+        this._blurMessages();
+    }
+
+    _blurMessages() {
+        const list = this._dateMenu?._messageList;
+        if (!list || !this._effects)
+            return;
+        this._watch(list);
+        for (const actor of descendants(list)) {
+            if (actor.has_style_class_name?.('message') ||
+                actor.has_style_class_name?.('message-list-controls'))
+                this._addBlur(actor);
+            this._watch(actor);
+        }
+    }
+
+    _watch(container) {
+        if (this._watched.has(container) || !(container instanceof Clutter.Actor))
+            return;
+        this._watched.add(container);
+        this._signals.connect(container, 'child-added', () => this._blurMessages());
+        this._signals.connect(container, 'destroy', () => this._watched?.delete(container));
+    }
+
+    _addBlur(actor) {
+        if (!actor || actor.get_effect(EFFECT_NAME))
+            return;
+        actor.add_effect_with_name(EFFECT_NAME, new MacBlurEffect({
+            mode: 'background',
+            sigma: this.settings.get_int('popup-sigma'),
+            brightness: this.settings.get_double('popup-brightness'),
+        }));
+        this._effects.add(actor);
+        this._signals.connect(actor, 'destroy', () => this._effects?.delete(actor));
+    }
+
+    _noOffscreen(actor) {
+        if (!actor || this._redirects.has(actor))
+            return;
+        this._redirects.set(actor, actor.get_offscreen_redirect());
+        actor.set_offscreen_redirect(Clutter.OffscreenRedirect.NONE);
+        this._signals.connect(actor, 'destroy', () => this._redirects?.delete(actor));
     }
 
     _gapCss(gap) {

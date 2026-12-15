@@ -15,6 +15,6 @@ mkdir -p "$OUT_DIR"
 rm -f "$ZIP"
 zip -qr "$ZIP" \
     metadata.json extension.js prefs.js stylesheet.css \
-    lib features schemas
+    lib features schemas icons
 
 echo "Built $ZIP"

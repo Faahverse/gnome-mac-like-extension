@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Feature} from '../lib/feature.js';
 
 export class PanelStyleFeature extends Feature {
-    static keys = ['macos-style-panels', 'panel-corner-radius', 'panel-opacity'];
+    static keys = ['macos-style-panels', 'panel-corner-radius', 'panel-opacity', 'notification-center-layout'];
 
     constructor(settings) {
         super('panel-style', settings);
@@ -23,7 +23,9 @@ export class PanelStyleFeature extends Feature {
         this._styled = [];
         const area = Main.panel.statusArea;
         this._restyle(area.quickSettings?.menu?.box, 'maclike-qs');
-        this._restyle(area.dateMenu?.menu?.box, 'maclike-calendar');
+        // The Notification Center layout has no panel behind its cards.
+        if (!this.settings.get_boolean('notification-center-layout'))
+            this._restyle(area.dateMenu?.menu?.box, 'maclike-calendar');
     }
 
     disable() {

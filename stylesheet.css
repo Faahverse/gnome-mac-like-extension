@@ -173,8 +173,19 @@
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-/* ---- Notification Center layout: one column, notifications on top ------ */
-/* The gap between cards comes from the settings (see notificationCenter.js). */
+/* ---- Notification Center, like macOS Sequoia ------------------------------ */
+/* No panel: each notification and widget is its own frosted card floating
+   over the desktop. The gap between cards comes from the settings (see
+   notificationCenter.js), and the blur behind each card is added there. */
+
+.maclike-nc.popup-menu-content,
+.maclike-nc.datemenu-popover {
+  background-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
 
 .maclike-nc .message-list {
   width: 0;
@@ -186,18 +197,186 @@
 
 .maclike-nc .datemenu-calendar-column {
   margin: 0 !important;
+  padding: 0 !important;
+  border-width: 0 !important;
 }
 
 .maclike-nc .message-view,
-.maclike-nc .message-list-sections {
+.maclike-nc .message-list-sections,
+.maclike-nc .datemenu-displays-section {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* The cards. */
+.maclike-nc .message,
+.maclike-nc .datemenu-today-button,
+.maclike-nc .calendar,
+.maclike-nc .events-button,
+.maclike-nc .world-clocks-button,
+.maclike-nc .weather-button,
+.maclike-nc .message-list-controls {
+  background-color: rgba(44, 44, 48, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.18) !important;
   margin: 0 !important;
 }
 
-.maclike-nc .message-list .message-list-placeholder > StIcon {
-  icon-size: 32px;
-  margin-bottom: 4px;
+.maclike-nc .message:hover,
+.maclike-nc .datemenu-today-button:hover,
+.maclike-nc .events-button:hover,
+.maclike-nc .world-clocks-button:hover,
+.maclike-nc .weather-button:hover {
+  background-color: rgba(64, 64, 70, 0.62) !important;
 }
 
+.maclike-nc .message:active,
+.maclike-nc .datemenu-today-button:active,
+.maclike-nc .events-button:active,
+.maclike-nc .world-clocks-button:active,
+.maclike-nc .weather-button:active {
+  background-color: rgba(78, 78, 84, 0.68) !important;
+}
+
+.maclike-nc .message:focus,
+.maclike-nc .events-button:focus,
+.maclike-nc .world-clocks-button:focus,
+.maclike-nc .weather-button:focus {
+  border-color: rgba(53, 132, 228, 0.9) !important;
+}
+
+/* Grouped notifications: the older ones peek out behind the newest. */
+.maclike-nc .message-notification-group .message {
+  background-color: rgba(54, 54, 58, 0.78) !important;
+}
+
+/* The date, like the Calendar widget: weekday in red, big date. */
+.maclike-nc .datemenu-today-button {
+  padding: 12px 16px !important;
+}
+
+.maclike-nc .datemenu-today-button .day-label {
+  color: #ff453a;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.maclike-nc .datemenu-today-button .date-label {
+  font-weight: bold;
+  font-size: 1.5em;
+}
+
+/* The month. */
+.maclike-nc .calendar {
+  padding: 8px 8px 10px 8px !important;
+}
+
+.maclike-nc .calendar .calendar-today,
+.maclike-nc .calendar .calendar-today:selected {
+  background-color: #ff453a !important;
+  color: #ffffff !important;
+  font-weight: bold;
+}
+
+.maclike-nc .events-button,
+.maclike-nc .world-clocks-button,
+.maclike-nc .weather-button {
+  padding: 12px 16px !important;
+}
+
+.maclike-nc .datemenu-today-button .date-label {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* Days without the grey bubbles, like the macOS calendar widget. */
+.maclike-nc .calendar .calendar-day,
+.maclike-nc .calendar .calendar-day-heading,
+.maclike-nc .calendar .calendar-month-header .calendar-month-label,
+.maclike-nc .calendar .calendar-month-header .pager-button {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.maclike-nc .calendar .calendar-day:hover,
+.maclike-nc .calendar .calendar-month-header .pager-button:hover,
+.maclike-nc .calendar .calendar-month-header .calendar-month-label:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.maclike-nc .calendar .calendar-day-heading {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: bold;
+}
+
+.maclike-nc .calendar .calendar-day.calendar-today {
+  background-color: #ff453a !important;
+  color: #ffffff !important;
+}
+
+/* The Clear row, as a small card under the notifications. */
 .maclike-nc .message-list-controls {
-  padding: 6px 0 0 0;
+  padding: 4px 8px !important;
+  border-radius: 99px !important;
+}
+
+.maclike-nc .message-list-clear-button {
+  background-color: transparent !important;
+  border-radius: 99px !important;
+}
+
+.maclike-nc .message-list-clear-button:hover {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ---- Control Center: top bar menus for single items, like macOS ------- */
+
+.maclike-module-menu {
+  min-width: 300px;
+  padding: 8px 6px;
+  border-radius: 14px;
+}
+
+.maclike-module-header {
+  padding: 4px 12px 8px 12px;
+  spacing: 12px;
+}
+
+.maclike-module-title {
+  font-weight: bold;
+}
+
+.maclike-module-subtitle {
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.maclike-module-value {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.maclike-module-switch {
+  border-radius: 99px;
+}
+
+.maclike-module-switch:focus {
+  box-shadow: inset 0 0 0 2px rgba(53, 132, 228, 0.9);
+}
+
+.maclike-module-slider-row {
+  padding: 2px 12px 8px 12px;
+  spacing: 10px;
+}
+
+/* GNOME's own list (networks, devices, outputs) inside the menu. */
+.maclike-module-list .quick-toggle-menu {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.maclike-module-list .quick-toggle-menu .header {
+  padding: 4px 12px 6px 12px;
 }

@@ -38,6 +38,7 @@ const DOCK_CONTAINER_NAME = 'dashtodockContainer';
 
 export class BlurFeature extends Feature {
     static keys = [
+        'notification-center-layout',
         'blur-sigma',
         'blur-brightness',
         'popup-sigma',
@@ -375,8 +376,10 @@ export class BlurFeature extends Feature {
 
     _blurPanelMenus() {
         const area = Main.panel.statusArea;
-        for (const menu of [area.quickSettings?.menu, area.dateMenu?.menu])
-            this._blurMenu(menu);
+        this._blurMenu(area.quickSettings?.menu);
+        // The Notification Center layout blurs each of its cards itself.
+        if (!this.settings.get_boolean('notification-center-layout'))
+            this._blurMenu(area.dateMenu?.menu);
     }
 
     _blurMenu(menu) {
@@ -394,10 +397,14 @@ export class BlurFeature extends Feature {
         const area = Main.panel.statusArea;
         const panelMenus = [area.quickSettings?.menu, area.dateMenu?.menu];
         const blurPanelMenus = this.settings.get_boolean('blur-popups');
+        const ncLayout = this.settings.get_boolean('notification-center-layout');
         this._injections.overrideMethod(PopupMenu.PopupMenu.prototype, 'open', original => {
             return function (...args) {
-                // Quick Settings and the calendar follow their own switch.
-                if (blurPanelMenus || !panelMenus.includes(this))
+                // Quick Settings and the calendar follow their own switch,
+                // and the Notification Center layout blurs its own cards.
+                const skip = (ncLayout && this === area.dateMenu?.menu) ||
+                    (!blurPanelMenus && panelMenus.includes(this));
+                if (!skip)
                     feature._blurMenu(this);
                 return original.apply(this, args);
             };
