@@ -31,6 +31,7 @@ import {
 import {CC_ITEMS, completeOrder} from '../lib/ccItems.js';
 import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {MacControlCenterLayout, Role} from '../lib/macCcLayout.js';
+import {syncQuickSettingsOverlay} from '../lib/qsOverlay.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
 
@@ -579,7 +580,22 @@ export class ControlCenterFeature extends Feature {
             this._macLayout.child_set_property(grid, child, 'column-span', span);
 
         this._qs.menu.box.add_style_class_name('maclike-cc-mac');
+        // An item's menu takes the place of the items, as in macOS, so the
+        // rest of the panel is not dimmed behind it.
+        const qsMenu = this._qs.menu;
+        qsMenu._setDimmed = () => {};
+        if (qsMenu._dimEffect) {
+            qsMenu._boxPointer?.remove_transition('@effects.dim.brightness');
+            qsMenu._dimEffect.enabled = false;
+        }
         this._decorations = [];
+        this._reactiveHeaders = [];
+        // A click on the panel around an open menu goes back to the items.
+        this._signals.connect(qsMenu._boxPointer, 'button-press-event', () => {
+            if (this._macLayout && qsMenu._activeMenu)
+                qsMenu._activeMenu.close();
+            return Clutter.EVENT_PROPAGATE;
+        });
         this._tweaks = [];
         this._styled = new Map();
         this._watchedItems = new Set();
@@ -690,6 +706,23 @@ ${scope} .maclike-cc-row .quick-toggle {
         if (this._watchedItems.has(item))
             return;
         this._watchedItems.add(item);
+        if (item.menu?.actor) {
+            item.menu.actor.add_style_class_name('maclike-cc-mac-menu');
+            this._signals.connect(item.menu, 'open-state-changed', (_m, open) => {
+                if (open)
+                    syncQuickSettingsOverlay(this._qs?.menu);
+            });
+            // The menu covers the items, so its title takes you back to them.
+            const header = item.menu._header;
+            if (header && !header.reactive) {
+                header.reactive = true;
+                this._reactiveHeaders.push(header);
+                this._signals.connect(header, 'button-release-event', () => {
+                    item.menu.close();
+                    return Clutter.EVENT_STOP;
+                });
+            }
+        }
         // Which toggle is the wide one depends on which are showing.
         this._signals.connect(item, 'notify::visible', () => this._queueArrange());
         this._signals.connect(item, 'destroy', () => {
@@ -863,7 +896,16 @@ ${scope} .maclike-cc-row .quick-toggle {
             actor.destroy();
         this._decorations = null;
         this._card = null;
+        for (const item of this._watchedItems ?? [])
+            item.menu?.actor?.remove_style_class_name('maclike-cc-mac-menu');
+        for (const header of this._reactiveHeaders ?? [])
+            header.reactive = false;
+        this._reactiveHeaders = null;
         this._watchedItems = null;
+        if (this._qs?.menu)
+            delete this._qs.menu._setDimmed;
+        for (const child of grid ?? [])
+            child.opacity = 255;
 
         if (grid && this._gnomeLayout) {
             const spans = new Map();

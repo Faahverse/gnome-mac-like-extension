@@ -15,6 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {CurveAnimation, readAnimationSettings} from '../lib/animation.js';
 import {Feature} from '../lib/feature.js';
+import {syncQuickSettingsOverlay} from '../lib/qsOverlay.js';
 import {SignalManager} from '../lib/signals.js';
 
 const POP_START_SCALE = 0.86;
@@ -156,6 +157,9 @@ export class MenuAnimationsFeature extends Feature {
             onComplete: () => {
                 state.animation = null;
                 this._resetBox(state);
+                // GNOME placed the Quick Settings menus while the panel was
+                // still moving, so place them again now it has settled.
+                syncQuickSettingsOverlay(state.menu);
             },
         });
         state.animation.start();

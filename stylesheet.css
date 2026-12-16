@@ -394,6 +394,62 @@
   border-radius: 18px;
 }
 
+/* An item's menu (Wi-Fi, Bluetooth and so on) takes the place of the items,
+   right on the panel's own frosted glass, like the detail views in macOS:
+   no grey box of its own. */
+.maclike-cc-mac-menu .quick-toggle-menu,
+.maclike-cc-mac-menu .quick-toggle-menu:hover,
+.maclike-cc-mac-menu .quick-toggle-menu:active,
+.maclike-cc-mac-menu .quick-toggle-menu:focus {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px 2px !important;
+  color: #ffffff !important;
+}
+
+.maclike-cc-mac-menu .quick-toggle-menu .header {
+  padding: 2px 8px 10px 8px;
+}
+
+.maclike-cc-mac-menu .quick-toggle-menu .header .title {
+  font-weight: bold;
+}
+
+.maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item {
+  border-radius: 8px;
+}
+
+.maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item:hover,
+.maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item:focus {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.maclike-cc-mac-menu .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu,
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu:hover,
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu:active,
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu:focus {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item:hover,
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu .popup-menu-item:focus {
+  background-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+.maclike-light .maclike-cc-mac-menu .quick-toggle-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
 /* Modules: the connectivity card, tiles and slider modules. */
 .maclike-cc-mac .maclike-cc-card,
 .maclike-cc-mac .maclike-cc-module,
