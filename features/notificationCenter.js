@@ -90,6 +90,8 @@ export class NotificationCenterFeature extends Feature {
             this._placeholder.set_height(0);
         }
 
+        this._setUpControls(messageList);
+
         this._stylesheet = new DynamicStylesheet('notification-center');
         this._stylesheet.load(this._gapCss(this.settings.get_int('notification-center-spacing')));
 
@@ -120,6 +122,17 @@ export class NotificationCenterFeature extends Feature {
         this._stylesheet?.unload();
         this._stylesheet = null;
 
+        if (this._controls) {
+            this._controls.visible = true;
+            if (this._clearButton && this._placeholder)
+                this._clearButton.visible = !this._placeholder.visible;
+        }
+        this._controls = null;
+        this._clearButton = null;
+        if (this._messageList)
+            this._messageList.visible = true;
+        this._messageList = null;
+
         if (this._placeholder) {
             this._placeholder.set_height(-1);
             this._placeholder.opacity = this._placeholderOpacity ?? 255;
@@ -133,6 +146,43 @@ export class NotificationCenterFeature extends Feature {
             setVertical(this._area, this._wasVertical);
         this._area = null;
         this._dateMenu = null;
+    }
+
+    // --- the Clear row ---
+
+    // macOS shows no Clear button when there are no notifications. GNOME
+    // hides the button itself, but here its row is a card of its own, so
+    // the whole row goes when nothing in it is showing, and comes back
+    // when a notification arrives.
+    _setUpControls(messageList) {
+        this._controls = [...descendants(messageList)]
+            .find(a => a.has_style_class_name?.('message-list-controls')) ?? null;
+        this._clearButton = messageList._clearButton ?? null;
+        this._messageList = messageList;
+        if (!this._controls)
+            return;
+
+        const sync = () => {
+            if (!this._controls)
+                return;
+            if (this._clearButton && this._placeholder)
+                this._clearButton.visible = !this._placeholder.visible;
+            this._controls.visible = this._controls.get_children()
+                .some(child => child.visible);
+            // With nothing in it, the list takes no room either, so the
+            // date card moves up to the top.
+            if (this._placeholder)
+                this._messageList.visible = !this._placeholder.visible;
+        };
+        if (this._placeholder)
+            this._signals.connect(this._placeholder, 'notify::visible', sync);
+        const watchChild = child => this._signals.connect(child, 'notify::visible', sync);
+        this._controls.get_children().forEach(watchChild);
+        this._signals.connect(this._controls, 'child-added', (_box, child) => {
+            watchChild(child);
+            sync();
+        });
+        sync();
     }
 
     // --- blur behind every card ---

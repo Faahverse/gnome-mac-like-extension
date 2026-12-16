@@ -26,7 +26,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 **macOS-style panels**
 - Quick Settings becomes a rounded, translucent Control Center with grouped tiles.
-- The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The gap between cards is adjustable.
+- The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button only shows when there are notifications. The gap between cards is adjustable.
 - Adjustable corner radius and tint opacity.
 
 **Animations**
@@ -97,6 +97,7 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 - Control Center: the single icon, top bar menus for Wi-Fi, Bluetooth, Sound and Battery, their switches, sliders and GNOME's lists inside them, checked with screenshots.
 - Hiding and reordering items in Quick Settings and in the top bar from settings, turning the split off and on, and getting GNOME's own order and icons back when disabled.
 - The Notification Center cards, each with its own blur, checked with screenshots.
+- The Clear button hides when the last notification is cleared and comes back when a new one arrives.
 - The Control Center page in the settings window, checked with a screenshot.
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
 - Static and dynamic blur on the top bar and Ubuntu Dock, lined up with the wallpaper, checked with screenshots.
