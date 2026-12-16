@@ -46,9 +46,7 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('macOS-style panels'),
             _('Rounded translucent panels with grouped tiles')));
         panels.add(spinRow(settings, 'panel-corner-radius',
-            _('Corner radius'), _('In pixels'), 0, 40, 1, 0));
-        panels.add(spinRow(settings, 'panel-opacity',
-            _('Tint opacity'), _('Lower is more see-through'), 0, 1, 0.05, 2));
+            _('Corner radius'), _('In pixels, for the panels and the Notification Center cards'), 0, 40, 1, 0));
         page.add(panels);
 
         const topBar = new Adw.PreferencesGroup({title: _('Top bar')});
@@ -261,9 +259,9 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
 
         const popups = new Adw.PreferencesGroup({
             title: _('Menus and popups'),
-            description: _('Live blur behind them, with rounded corners'),
+            description: _('One shared blur and tint for Control Center, Notification Center, notification banners and every other menu, so they all look the same'),
         });
-        popups.add(switchRow(settings, 'blur-popups', _('Quick Settings and calendar'), null));
+        popups.add(switchRow(settings, 'blur-popups', _('Control Center and Notification Center'), null));
         popups.add(switchRow(settings, 'blur-menus',
             _('Other menus'), _('Top bar indicators, app menus and right-click menus')));
         popups.add(switchRow(settings, 'blur-notifications', _('Notification banners'), null));
@@ -273,6 +271,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
         popups.add(spinRow(settings, 'popup-brightness',
             _('Brightness'), _('Lower is darker'), 0, 1, 0.05, 2));
+        popups.add(spinRow(settings, 'panel-opacity',
+            _('Tint opacity'), _('Lower is more see-through'), 0, 1, 0.05, 2));
         page.add(popups);
 
         return page;

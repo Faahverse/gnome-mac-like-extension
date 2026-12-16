@@ -167,8 +167,8 @@
     <key name="panel-opacity" type="d">
       <range min="0.0" max="1.0"/>
       <default>0.6</default>
-      <summary>Panel tint opacity</summary>
-      <description>How opaque the dark tint over the blur is. Lower values look more see-through.</description>
+      <summary>Shared tint opacity</summary>
+      <description>How opaque the shared dark tint over the blur is, for Control Center, Notification Center, banners and all menus. Lower values look more see-through.</description>
     </key>
 
     <!-- Animations -->

@@ -12,7 +12,8 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - Overview and app grid: blurred wallpaper behind them. The top bar blur fades out in the overview.
 - App folders.
 - Live, rounded blur behind Quick Settings, the calendar, every other top bar and right-click menu, notification banners, Alt+Tab and other switchers, and the volume and brightness pop-ups.
-- Separate strength (sigma) and brightness for the bar, dock and overview, and for menus and pop-ups. Each part can be switched off.
+- Separate strength (sigma) and brightness for the top bar, the dock and the overview. Each part can be switched off.
+- Control Center, Notification Center, notification banners and every other menu share one blur strength, brightness and tint, so they all look the same.
 
 **Top bar**
 - Stops menus switching when you hover another top bar button while a menu is open. Keyboard navigation (arrow keys) still moves between menus.
@@ -28,9 +29,11 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 **macOS-style panels**
 - Quick Settings becomes a rounded, translucent Control Center with grouped tiles.
-- The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button only shows when there are notifications. The gap between cards is adjustable.
+- The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button sits above the notifications and only shows when at least one of them can be cleared. The whole Notification Center scrolls as one, and scrolling over the calendar scrolls the Notification Center rather than changing the month (the arrows still do that). The gap between cards is adjustable.
 - The Notification Center can be made wider (300 to 800 pixels). Its widgets can be switched on or off and reordered: Date, Calendar, Events, World Clocks and Weather from GNOME, plus three new ones: a big Clock, Batteries (this computer and connected devices, from UPower) and a System monitor (CPU, memory and free disk space). The new widgets only refresh while the popup is open.
 - Adjustable corner radius and tint opacity.
+- In the macOS Control Center layout, the corner radius, shadow and spacing of its cards and tiles are adjustable.
+- The keyboard brightness toggle gets its own keyboard icon (GNOME uses the display brightness icon for it).
 
 **Animations**
 - Quick Settings springs open from the button you clicked, with a small overshoot like macOS.
@@ -41,6 +44,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 **Notifications**
 - Banners appear at the top right and slide in from the edge, with the frosted macOS look.
+- Adjustable banner width.
 
 ## Install
 
@@ -100,7 +104,9 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 - Control Center: the single icon, top bar menus for Wi-Fi, Bluetooth, Sound and Battery, their switches, sliders and GNOME's lists inside them, checked with screenshots.
 - Hiding and reordering items in Quick Settings and in the top bar from settings, turning the split off and on, and getting GNOME's own order and icons back when disabled.
 - The Notification Center cards, each with its own blur, checked with screenshots.
-- The Clear button hides when the last notification is cleared and comes back when a new one arrives.
+- The Clear button sits above the notifications, hides when the last notification is cleared and comes back when a new one arrives.
+- With more notifications than fit, the whole Notification Center scrolls with a simulated mouse wheel over a notification, and a wheel over the calendar scrolls it too without changing the month, sideways included.
+- Banner width, the per-part blur settings, the Control Center radius, shadow and spacing, the keyboard brightness icon, and one shared tint for menus, Control Center and Notification Center cards, checked by reading the values back and with screenshots.
 - The macOS Control Center layout: each item gets the right place, opening a toggle's menu pushes the tiles under it down, and switching to GNOME's layout or disabling puts GNOME's layout and column widths back, checked with screenshots.
 - The Control Center page in the settings window with the macOS and GNOME copies, Other items, the Top bar group and the Notification Center widget list, checked with screenshots. Moving, removing and adding items back through the editor's own code, and switching a top bar item on, change the settings as expected.
 - Notification Center width, widget order, hidden widgets and the Clock, Batteries and System widgets, checked with screenshots, and GNOME's widgets go back where they were when disabled.
@@ -121,6 +127,8 @@ Not tested:
 - A real GPU, multiple monitors, HiDPI scaling and the light theme.
 - Dragging with a real mouse in the settings window. The code behind each drop was run directly, but no drag was done by hand.
 - Right-clicking a small tile to open its menu.
+- Scrolling with a real mouse wheel or touchpad. The scrolling was checked with a simulated wheel.
+- A real keyboard backlight. The keyboard brightness toggle was switched on by hand to check its icon.
 - Real Wi-Fi, Bluetooth, audio, battery and power profile hardware. The test machine has none, so those items were switched on by hand. That is why the Wi-Fi row and the Power Mode tile show no icon or name in the test screenshots, and the Batteries widget shows "No batteries found".
 
 ## Known limits
@@ -128,6 +136,7 @@ Not tested:
 - Not included from Blur my Shell: lock screen and screenshot blur, the power-saving toggle, and making the top bar solid when a window touches it.
 - Dynamic blur redraws the blur every frame something behind it changes, so it costs more than static blur, as in Blur my Shell.
 - No code from Blur my Shell is used. The blur is written from scratch.
+- On GNOME 50, Ubuntu Dock sometimes logs "st_widget_get_theme_node called on the widget ... which is not in the stage" warnings while the shell starts. They also show up with this extension turned off, so they come from the dock, not from here.
 - With hover switching turned off, clicking another top bar button while a menu is open closes the open menu. Click again to open the new one.
 
 ## Before publishing on extensions.gnome.org

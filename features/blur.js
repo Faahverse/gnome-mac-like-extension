@@ -122,6 +122,7 @@ export class BlurFeature extends Feature {
             surface.destroy();
         this._surfaces = null;
         this._docks = null;
+        this._docksWatched = false;
 
         for (const actor of this._effects ?? [])
             actor.remove_effect_by_name(EFFECT_NAME);
@@ -290,6 +291,17 @@ export class BlurFeature extends Feature {
     // --- Dash to Dock and Ubuntu Dock -----------------------------------------
 
     _blurDocks() {
+        // While the shell starts, the docks build and move their widgets
+        // around; touching them then makes St log warnings. Start after.
+        if (Main.layoutManager._startingUp) {
+            this._signals.connect(Main.layoutManager, 'startup-complete', () => {
+                if (this._docks && !this._docksWatched)
+                    this._blurDocks();
+            });
+            return;
+        }
+        this._docksWatched = true;
+
         // The docks add their container to the stage and recreate it when
         // their settings or the monitors change, so keep watching for it.
         this._signals.connect(Main.uiGroup, 'child-added',
@@ -312,12 +324,21 @@ export class BlurFeature extends Feature {
                 return;
             const dash = container.dash;
             const background = dash?._background;
-            // Width is the last laid-out size; a pending relayout does not matter.
-            if (!dash || !background || background.width < 1)
+            // Wait until the dock is on screen and laid out. Asking an actor
+            // that is not on the stage yet for its size makes St log warnings.
+            if (!dash || !background || !background.get_stage() || !background.has_allocation())
+                return;
+            // Ubuntu Dock moves its widgets around while it sets itself up;
+            // changing how they draw before the dock is shown makes St log
+            // warnings, so wait until it is on screen.
+            if (!container.mapped)
+                return;
+            if (background.get_allocation_box().get_width() < 1)
                 return;
             this._docks.set(container, this._blurDock(container, dash, background));
         };
         this._signals.connect(container, 'notify::allocation', attach);
+        this._signals.connect(container, 'notify::mapped', attach);
         this._signals.connect(container, 'destroy', () => this._forgetDock(container));
         attach();
     }

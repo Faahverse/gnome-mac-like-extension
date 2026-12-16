@@ -32,19 +32,9 @@
 
 /* ---- Blurred popups: translucent fills so the blur shows ---------------- */
 
-.maclike-blurred-popup.popup-menu-content,
-.maclike-blurred-popup.message,
-.maclike-blurred-popup.notification-banner,
-.maclike-blurred-popup.switcher-list,
-.maclike-blurred-popup.osd-window,
-.maclike-blurred-popup {
-  background-color: rgba(36, 36, 40, 0.62);
-}
-
-.maclike-blurred-popup.message:hover,
-.maclike-blurred-popup.notification-banner:hover {
-  background-color: rgba(52, 52, 56, 0.66);
-}
+/* Their tint comes from features/glass.js, shared with Control Center and
+   Notification Center. Custom stylesheets loaded first win ties in St, so
+   it cannot be set here as well. */
 
 .maclike-blurred-folder.app-folder-dialog {
   background-color: rgba(40, 40, 44, 0.45);
@@ -231,40 +221,18 @@
 .maclike-nc .world-clocks-button,
 .maclike-nc .weather-button,
 .maclike-nc .maclike-nc-widget,
-.maclike-nc .message-list-controls {
-  background-color: rgba(44, 44, 48, 0.55) !important;
+.maclike-nc .message-list-clear-button {
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  border-radius: 20px !important;
   box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.18) !important;
   margin: 0 !important;
 }
 
-.maclike-nc .message:hover,
-.maclike-nc .datemenu-today-button:hover,
-.maclike-nc .events-button:hover,
-.maclike-nc .world-clocks-button:hover,
-.maclike-nc .weather-button:hover {
-  background-color: rgba(64, 64, 70, 0.62) !important;
-}
-
-.maclike-nc .message:active,
-.maclike-nc .datemenu-today-button:active,
-.maclike-nc .events-button:active,
-.maclike-nc .world-clocks-button:active,
-.maclike-nc .weather-button:active {
-  background-color: rgba(78, 78, 84, 0.68) !important;
-}
 
 .maclike-nc .message:focus,
 .maclike-nc .events-button:focus,
 .maclike-nc .world-clocks-button:focus,
 .maclike-nc .weather-button:focus {
   border-color: rgba(53, 132, 228, 0.9) !important;
-}
-
-/* Grouped notifications: the older ones peek out behind the newest. */
-.maclike-nc .message-notification-group .message {
-  background-color: rgba(54, 54, 58, 0.78) !important;
 }
 
 /* The date, like the Calendar widget: weekday in red, big date. */
@@ -330,20 +298,24 @@
   color: #ffffff !important;
 }
 
-/* The Clear row, as a small card above the notifications. */
+/* The Clear row sits above the notifications: no card of its own, just a
+   small Clear pill on the right, like macOS. */
 .maclike-nc .message-list-controls {
-  padding: 4px 8px !important;
-  border-radius: 99px !important;
+  background-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 .maclike-nc .message-list-clear-button {
-  background-color: transparent !important;
+  padding: 4px 14px !important;
   border-radius: 99px !important;
+  font-size: 0.9em;
+  font-weight: bold;
 }
 
-.maclike-nc .message-list-clear-button:hover {
-  background-color: rgba(255, 255, 255, 0.10) !important;
-}
+
 
 /* ---- Control Center: top bar menus for single items, like macOS ------- */
 
@@ -571,8 +543,6 @@
 .maclike-nc-widget {
   padding: 12px 16px;
   spacing: 8px;
-  border-radius: 20px;
-  background-color: rgba(44, 44, 48, 0.55);
 }
 
 .maclike-nc-widget-title {

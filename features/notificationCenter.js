@@ -97,6 +97,7 @@ export class NotificationCenterFeature extends Feature {
         this._setUpControls(messageList);
         this._setUpWidgets();
         this._setUpScrolling();
+        this._setUpStacks(messageList);
 
         this._stylesheet = new DynamicStylesheet('notification-center');
         this._stylesheet.load(
@@ -132,6 +133,7 @@ export class NotificationCenterFeature extends Feature {
 
         this._removeWidgets();
 
+        this._removeStacks();
         this._removeScrolling();
         this._restoreControls();
 
@@ -168,6 +170,12 @@ export class NotificationCenterFeature extends Feature {
         const parent = this._controls.get_parent();
         this._controlsIndex = parent.get_children().indexOf(this._controls);
         parent.set_child_at_index(this._controls, 0);
+        if (this._clearButton) {
+            // A small pill on the right.
+            this._clearAlign = [this._clearButton.x_expand, this._clearButton.x_align];
+            this._clearButton.x_expand = true;
+            this._clearButton.x_align = Clutter.ActorAlign.END;
+        }
 
         const view = messageList._messageView ?? null;
         const clearable = () => {
@@ -210,6 +218,8 @@ export class NotificationCenterFeature extends Feature {
             if (parent && this._controlsIndex >= 0)
                 parent.set_child_at_index(this._controls, this._controlsIndex);
             this._controls.visible = true;
+            if (this._clearButton && this._clearAlign)
+                [this._clearButton.x_expand, this._clearButton.x_align] = this._clearAlign;
             if (this._clearButton && this._placeholder)
                 this._clearButton.visible = !this._placeholder.visible;
         }
@@ -218,6 +228,56 @@ export class NotificationCenterFeature extends Feature {
         if (this._messageList)
             this._messageList.visible = true;
         this._messageList = null;
+    }
+
+    // --- stacks of notifications ---
+
+    // GNOME stacks notifications from one app, with the older ones peeking
+    // out behind the newest. Only a real stack (collapsed, more than one)
+    // gets the maclike-stacked class, which makes its cards near solid; a
+    // single notification keeps the same glass as every other card.
+    _setUpStacks(messageList) {
+        const view = messageList._messageView;
+        if (!view)
+            return;
+        this._stackView = view;
+        this._watchedGroups = new Set();
+        const mark = () => this._markStacks();
+        this._signals.connect(view, 'child-added', mark);
+        this._signals.connect(view, 'child-removed', mark);
+        this._signals.connect(this._dateMenu.menu, 'open-state-changed', mark);
+        mark();
+    }
+
+    _markStacks() {
+        if (!this._stackView || !this._watchedGroups)
+            return;
+        for (const group of descendants(this._stackView)) {
+            if (!group.has_style_class_name?.('message-notification-group') ||
+                group.expanded === undefined)
+                continue;
+            if (!this._watchedGroups.has(group)) {
+                this._watchedGroups.add(group);
+                const mark = () => this._markStacks();
+                this._signals.connect(group, 'notify::expanded', mark);
+                for (const child of [group, ...group.get_children()]) {
+                    this._signals.connect(child, 'child-added', mark);
+                    this._signals.connect(child, 'child-removed', mark);
+                }
+                this._signals.connect(group, 'destroy', () => this._watchedGroups?.delete(group));
+            }
+            if (group.expanded)
+                group.remove_style_class_name('maclike-stacked');
+            else
+                group.add_style_class_name('maclike-stacked');
+        }
+    }
+
+    _removeStacks() {
+        for (const group of this._watchedGroups ?? [])
+            group.remove_style_class_name('maclike-stacked');
+        this._watchedGroups = null;
+        this._stackView = null;
     }
 
     // --- one scroller for everything ---
@@ -497,7 +557,7 @@ export class NotificationCenterFeature extends Feature {
         this._watch(list);
         for (const actor of descendants(list)) {
             if (actor.has_style_class_name?.('message') ||
-                actor.has_style_class_name?.('message-list-controls'))
+                actor.has_style_class_name?.('message-list-clear-button'))
                 this._addBlur(actor);
             this._watch(actor);
         }
