@@ -68,7 +68,7 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         center.add(spinRow(settings, 'notification-center-spacing',
             _('Gap between cards'), _('In pixels, between notifications and widgets'), 0, 32, 1, 0));
         center.add(spinRow(settings, 'notification-center-width',
-            _('Width'), _('In pixels, 300 or more. 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
+            _('Width'), _('In pixels, 300 or more (380 by default). 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
         page.add(center);
 
         const widgets = new Adw.PreferencesGroup({
@@ -108,7 +108,7 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('macOS-style banners'),
             _('Show banners at the top right and slide them in from the right')));
         notifications.add(spinRow(settings, 'notification-banner-width',
-            _('Width'), _('In pixels, 240 or more. 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
+            _('Width'), _('In pixels, 240 or more (380 by default). 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
         page.add(notifications);
 
         return page;

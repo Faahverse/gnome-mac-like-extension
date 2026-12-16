@@ -30,8 +30,9 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 **macOS-style panels**
 - Quick Settings becomes a rounded, translucent Control Center with grouped tiles.
 - The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button sits above the notifications and only shows when at least one of them can be cleared. The whole Notification Center scrolls as one, and scrolling over the calendar scrolls the Notification Center rather than changing the month (the arrows still do that). The gap between cards is adjustable.
-- The Notification Center can be made wider (300 to 800 pixels). Its widgets can be switched on or off and reordered: Date, Calendar, Events, World Clocks and Weather from GNOME, plus three new ones: a big Clock, Batteries (this computer and connected devices, from UPower) and a System monitor (CPU, memory and free disk space). The new widgets only refresh while the popup is open.
+- The Notification Center is 380 pixels wide by default, and can be set from 300 to 800 pixels. Its widgets can be switched on or off and reordered: Date, Calendar, Events, World Clocks and Weather from GNOME, plus three new ones: a big Clock, Batteries (this computer and connected devices, from UPower) and a System monitor (CPU, memory and free disk space). The new widgets only refresh while the popup is open.
 - Adjustable corner radius and tint opacity.
+- Follows the system's light or dark style: Control Center, Notification Center, banners and menus turn light or dark with Settings > Appearance, and switch straight away when you change it.
 - In the macOS Control Center layout, the corner radius, shadow and spacing of its cards and tiles are adjustable.
 - The keyboard brightness toggle gets its own keyboard icon (GNOME uses the display brightness icon for it).
 
@@ -44,7 +45,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 
 **Notifications**
 - Banners appear at the top right and slide in from the edge, with the frosted macOS look.
-- Adjustable banner width.
+- Banners are 380 pixels wide by default, and the width is adjustable.
 
 ## Install
 
@@ -110,6 +111,8 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 - The macOS Control Center layout: each item gets the right place, opening a toggle's menu pushes the tiles under it down, and switching to GNOME's layout or disabling puts GNOME's layout and column widths back, checked with screenshots.
 - The Control Center page in the settings window with the macOS and GNOME copies, Other items, the Top bar group and the Notification Center widget list, checked with screenshots. Moving, removing and adding items back through the editor's own code, and switching a top bar item on, change the settings as expected.
 - Notification Center width, widget order, hidden widgets and the Clock, Batteries and System widgets, checked with screenshots, and GNOME's widgets go back where they were when disabled.
+- Light and dark style: switching the system's color scheme between dark, light and default while the shell runs turns the Notification Center cards, Control Center, its tiles, banners and their text light or dark straight away, checked by reading the colors back and with screenshots in both styles. Disabling removes the light style.
+- The default width of 380 pixels for banners and the Notification Center.
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
 - Static and dynamic blur on the top bar and Ubuntu Dock, lined up with the wallpaper, checked with screenshots.
 - Overview, Quick Settings, calendar and banner blur, with rounded corners, checked with screenshots.
@@ -124,7 +127,9 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 Not tested:
 - This version on GNOME 46 to 49. The blur code uses only APIs that exist in 46, 50 and 51, so they should work, but they haven't been run.
 - Dash to Dock itself (Ubuntu Dock is built from the same code), app folders, switchers and volume pop-ups were not checked on screen.
-- A real GPU, multiple monitors, HiDPI scaling and the light theme.
+- A real GPU, multiple monitors and HiDPI scaling.
+- Changing the style in the Settings app itself. The switch was made with the same setting Settings changes (color-scheme), from the command line.
+- Light style with other menus beyond Control Center and Notification Center, and with app folders and the overview, on screen.
 - Dragging with a real mouse in the settings window. The code behind each drop was run directly, but no drag was done by hand.
 - Right-clicking a small tile to open its menu.
 - Scrolling with a real mouse wheel or touchpad. The scrolling was checked with a simulated wheel.

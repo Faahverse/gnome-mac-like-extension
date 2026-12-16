@@ -285,13 +285,13 @@
     </key>
     <key name="notification-banner-width" type="i">
       <range min="0" max="800"/>
-      <default>0</default>
+      <default>380</default>
       <summary>Notification banner width</summary>
       <description>Width of notification banners in pixels. 0 keeps GNOME's width.</description>
     </key>
     <key name="notification-center-width" type="i">
       <range min="0" max="800"/>
-      <default>0</default>
+      <default>380</default>
       <summary>Notification Center width</summary>
       <description>Width of the Notification Center in pixels. 0 keeps GNOME's width.</description>
     </key>

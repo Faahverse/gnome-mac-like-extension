@@ -1,8 +1,8 @@
 // macOS-style look for Quick Settings (like Control Center) and the
 // calendar and notification panel (like Notification Center): rounded,
 // translucent panels with grouped tiles. The tile styling lives in
-// stylesheet.css under the classes added here; the corner radius and tint
-// come from the settings and are applied as inline style.
+// stylesheet.css under the classes added here; the corner radius comes from
+// the settings and is applied as inline style, and the tint from glass.js.
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -50,13 +50,14 @@ export class PanelStyleFeature extends Feature {
 }
 
 /**
- * Inline CSS for a macOS-style panel, from the user's radius and tint.
+ * Inline CSS for a macOS-style panel, from the user's corner radius.
  *
  * @param {import('gi://Gio').default.Settings} settings - extension settings
  * @returns {string} CSS declarations
  */
 export function panelInlineStyle(settings) {
+    // The tint comes from features/glass.js, which follows the light or dark
+    // system style and is shared with every other menu.
     const radius = settings.get_int('panel-corner-radius');
-    const opacity = settings.get_double('panel-opacity').toFixed(2);
-    return `border-radius: ${radius}px; background-color: rgba(30, 30, 32, ${opacity});`;
+    return `border-radius: ${radius}px;`;
 }

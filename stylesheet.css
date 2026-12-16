@@ -596,3 +596,197 @@
   font-weight: 300;
   font-feature-settings: "tnum";
 }
+
+/* ---- Light style ------------------------------------------------------------
+   When GNOME Shell uses its light style (Settings > Appearance), glass.js puts
+   maclike-light on the shell's top-level group. These rules give everything
+   above light glass and dark text instead. The glass tint itself is in
+   glass.js. */
+
+.maclike-light .maclike-blurred-folder.app-folder-dialog {
+  background-color: rgba(246, 246, 248, 0.55);
+}
+
+.maclike-light .maclike-panel {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.14);
+}
+
+.maclike-light .message.maclike-banner {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.16);
+}
+
+.maclike-light .message.maclike-banner:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.maclike-light .maclike-qs .quick-slider,
+.maclike-light .maclike-qs .quick-toggle-menu {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.maclike-light .maclike-calendar .calendar,
+.maclike-light .maclike-calendar .events-button,
+.maclike-light .maclike-calendar .world-clocks-button,
+.maclike-light .maclike-calendar .weather-button,
+.maclike-light .maclike-calendar .message {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.maclike-light .maclike-calendar .events-button:hover,
+.maclike-light .maclike-calendar .world-clocks-button:hover,
+.maclike-light .maclike-calendar .weather-button:hover,
+.maclike-light .maclike-calendar .message:hover {
+  background-color: rgba(0, 0, 0, 0.09);
+}
+
+.maclike-light .maclike-calendar .events-button:active,
+.maclike-light .maclike-calendar .world-clocks-button:active,
+.maclike-light .maclike-calendar .weather-button:active,
+.maclike-light .maclike-calendar .message:active {
+  background-color: rgba(0, 0, 0, 0.13);
+}
+
+.maclike-light .maclike-calendar .message-notification-group .message {
+  background-color: rgb(236, 236, 240);
+}
+
+.maclike-light .maclike-calendar .message-notification-group .message:hover {
+  background-color: rgb(228, 228, 232);
+}
+
+.maclike-light .maclike-calendar .message-notification-group .message:active {
+  background-color: rgb(218, 218, 224);
+}
+
+/* Notification Center */
+.maclike-light .maclike-nc .message,
+.maclike-light .maclike-nc .datemenu-today-button,
+.maclike-light .maclike-nc .calendar,
+.maclike-light .maclike-nc .events-button,
+.maclike-light .maclike-nc .world-clocks-button,
+.maclike-light .maclike-nc .weather-button,
+.maclike-light .maclike-nc .maclike-nc-widget,
+.maclike-light .maclike-nc .message-list-clear-button {
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.12) !important;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-nc .datemenu-today-button .date-label {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day-heading {
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day:hover,
+.maclike-light .maclike-nc .calendar .calendar-month-header .pager-button:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day.calendar-today {
+  background-color: #ff453a !important;
+  color: #ffffff !important;
+}
+
+.maclike-light .maclike-nc-widget-title,
+.maclike-light .maclike-nc-widget-empty {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.maclike-light .maclike-nc-widget-value {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.maclike-light .maclike-nc-meter {
+  background-color: rgba(0, 0, 0, 0.10);
+}
+
+/* Top bar menus of single items */
+.maclike-light .maclike-module-subtitle {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.maclike-light .maclike-module-value {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* macOS Control Center */
+.maclike-light .maclike-cc-mac .maclike-cc-card,
+.maclike-light .maclike-cc-mac .maclike-cc-module,
+.maclike-light .maclike-cc-mac .maclike-cc-wide,
+.maclike-light .maclike-cc-mac .maclike-cc-tile {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.10);
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-wide:hover,
+.maclike-light .maclike-cc-mac .maclike-cc-tile:hover {
+  background-color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row,
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle,
+.maclike-light .maclike-cc-mac .maclike-cc-tile .quick-toggle {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-tile .quick-toggle-icon {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.maclike-light .maclike-cc-mac .quick-toggle:checked .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .quick-toggle-has-menu:checked .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .quick-menu-toggle:checked .quick-toggle-icon {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-title,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-title,
+.maclike-light .maclike-cc-mac .maclike-cc-tile .quick-toggle-title,
+.maclike-light .maclike-cc-mac .maclike-cc-module-title {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-subtitle,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-subtitle {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-menu-button,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-menu-button {
+  color: rgba(0, 0, 0, 0.5) !important;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-menu-button:hover,
+.maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-menu-button:hover {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-slider .slider {
+  color: #ffffff;
+  -barlevel-background-color: rgba(0, 0, 0, 0.14);
+  -barlevel-active-background-color: #ffffff;
+}
+
+.maclike-light .maclike-cc-mac .maclike-cc-slider .quick-toggle-menu-button,
+.maclike-light .maclike-cc-mac .maclike-cc-slider .icon-button {
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.maclike-light .maclike-cc-mac .quick-settings-system-item .icon-button {
+  background-color: rgba(0, 0, 0, 0.06);
+}
