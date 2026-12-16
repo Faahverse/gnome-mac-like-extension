@@ -2,7 +2,9 @@
 // Center cards and widgets, notification banners, top bar menus, app and
 // right-click menus, the window switcher and volume or brightness pop-ups.
 // They all take the same tint (from the "Tint opacity" setting) and the same
-// corner radius, so they look alike. The blur behind them already comes from
+// corner radius, and with the macOS-style panels every menu also takes
+// Control Center's outline and shadow, so they look alike. The tints over the
+// top bar, dock and overview blur are set here too. The blur behind them already comes from
 // the one shared "Menus and popups" strength and brightness.
 //
 // The glass follows the system style: dark glass with light text when GNOME
@@ -20,6 +22,9 @@ import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {SignalManager} from '../lib/signals.js';
 
 export const LIGHT_CLASS = 'maclike-light';
+// On the shell's top-level group while the macOS-style panels are on, so
+// every other menu takes Control Center's outline, corners and shadow.
+const MENUS_CLASS = 'maclike-mac-menus';
 
 /**
  * Whether GNOME Shell is using its light style now. This asks the shell
@@ -108,7 +113,10 @@ const NC_BUTTONS = [
 ];
 
 export class GlassFeature extends Feature {
-    static keys = ['panel-opacity', 'panel-corner-radius'];
+    static keys = [
+        'panel-opacity', 'panel-corner-radius', 'macos-style-panels',
+        'panel-tint-opacity', 'dock-tint-opacity', 'overview-tint-opacity',
+    ];
 
     constructor(settings) {
         super('glass', settings);
@@ -147,6 +155,7 @@ export class GlassFeature extends Feature {
         this._stylesheet?.unload();
         this._stylesheet = null;
         Main.uiGroup.remove_style_class_name(LIGHT_CLASS);
+        Main.uiGroup.remove_style_class_name(MENUS_CLASS);
         this._light = undefined;
         this._started = false;
     }
@@ -163,6 +172,10 @@ export class GlassFeature extends Feature {
             Main.uiGroup.add_style_class_name(LIGHT_CLASS);
         else
             Main.uiGroup.remove_style_class_name(LIGHT_CLASS);
+        if (this.settings.get_boolean('macos-style-panels'))
+            Main.uiGroup.add_style_class_name(MENUS_CLASS);
+        else
+            Main.uiGroup.remove_style_class_name(MENUS_CLASS);
         this._stylesheet.load(this._css(light));
     }
 
@@ -170,8 +183,33 @@ export class GlassFeature extends Feature {
         const {base, hover, active, stacked, border} =
             glassColors(this.settings.get_double('panel-opacity'), light);
         const radius = this.settings.get_int('panel-corner-radius');
+        const tint = key => this.settings.get_double(key).toFixed(2);
+        // The dock's glass is dark or light with the system style. The top
+        // bar and the overview keep white text in both styles, so their tint
+        // stays dark.
+        const dockRgb = light ? '246, 246, 248' : '30, 30, 32';
+        const menuShadow = `0 4px 16px 0 rgba(0, 0, 0, ${light ? 0.14 : 0.25})`;
         const state = (list, pseudo) => list.map(s => `${s}:${pseudo}`).join(',\n');
         return `
+.${MENUS_CLASS} .popup-menu-content {
+  border: 1px solid ${border};
+  border-radius: ${radius}px;
+  box-shadow: ${menuShadow};
+}
+
+#panel.maclike-transparent-panel {
+  background-color: rgba(0, 0, 0, ${tint('panel-tint-opacity')}) !important;
+}
+
+.maclike-transparent-dock .dash-background {
+  background-color: rgba(${dockRgb}, ${tint('dock-tint-opacity')}) !important;
+  border: 1px solid ${border} !important;
+}
+
+.maclike-overview-tint {
+  background-color: rgba(0, 0, 0, ${tint('overview-tint-opacity')});
+}
+
 ${POPUPS.join(',\n')} {
   background-color: ${base};
 }

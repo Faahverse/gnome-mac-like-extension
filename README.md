@@ -12,7 +12,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - Overview and app grid: blurred wallpaper behind them. The top bar blur fades out in the overview.
 - App folders.
 - Live, rounded blur behind Quick Settings, the calendar, every other top bar and right-click menu, notification banners, Alt+Tab and other switchers, and the volume and brightness pop-ups.
-- Separate strength (sigma) and brightness for the top bar, the dock and the overview. Each part can be switched off.
+- Separate strength (sigma), brightness and tint opacity for the top bar, the dock and the overview. The dock tint is dark or light with the system style. Each part can be switched off.
 - Control Center, Notification Center, notification banners and every other menu share one blur strength, brightness and tint, so they all look the same.
 
 **Top bar**
@@ -32,8 +32,9 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button sits above the notifications and only shows when at least one of them can be cleared. The whole Notification Center scrolls as one, and scrolling over the calendar scrolls the Notification Center rather than changing the month (the arrows still do that). The gap between cards is adjustable.
 - The Notification Center is 380 pixels wide by default, and can be set from 300 to 800 pixels. Its widgets can be switched on or off and reordered: Date, Calendar, Events, World Clocks and Weather from GNOME, plus three new ones: a big Clock, Batteries (this computer and connected devices, from UPower) and a System monitor (CPU, memory and free disk space). The new widgets only refresh while the popup is open.
 - Adjustable corner radius and tint opacity.
+- Every other menu (top bar menus, app and right-click menus) takes Control Center's outline, corner radius and shadow, so they all look the same.
 - Follows the system's light or dark style: Control Center, Notification Center, banners and menus turn light or dark with Settings > Appearance, and switch straight away when you change it.
-- In the macOS Control Center layout, the corner radius, shadow and spacing of its cards and tiles are adjustable.
+- In the macOS Control Center layout, its padding (14 pixels by default) and the corner radius, shadow and spacing of its cards and tiles are adjustable.
 - The keyboard brightness toggle gets its own keyboard icon (GNOME uses the display brightness icon for it).
 
 **Animations**
@@ -113,6 +114,7 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 - Notification Center width, widget order, hidden widgets and the Clock, Batteries and System widgets, checked with screenshots, and GNOME's widgets go back where they were when disabled.
 - Light and dark style: switching the system's color scheme between dark, light and default while the shell runs turns the Notification Center cards, Control Center, its tiles, banners and their text light or dark straight away, checked by reading the colors back and with screenshots in both styles. Disabling removes the light style.
 - The default width of 380 pixels for banners and the Notification Center.
+- Top bar menus (Wi-Fi, Accessibility, Keyboard) read back the same outline, corner radius and shadow as Control Center in both styles, and go back to GNOME's own when the macOS-style panels are off. Control Center padding, and the top bar, dock and overview tints apply and clear when disabled.
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
 - Static and dynamic blur on the top bar and Ubuntu Dock, lined up with the wallpaper, checked with screenshots.
 - Overview, Quick Settings, calendar and banner blur, with rounded corners, checked with screenshots.

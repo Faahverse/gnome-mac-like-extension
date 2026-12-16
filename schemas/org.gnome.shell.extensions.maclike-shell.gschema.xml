@@ -70,10 +70,11 @@
       <summary>Remove the top bar blur in the overview</summary>
       <description>Fades the top bar blur out while the overview is open, where the overview background is already blurred.</description>
     </key>
-    <key name="panel-transparent" type="b">
-      <default>true</default>
-      <summary>Transparent top bar</summary>
-      <description>Removes the top bar background so only the blur shows. When off, a light dark tint stays.</description>
+    <key name="panel-tint-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.0</default>
+      <summary>Top bar tint opacity</summary>
+      <description>How strong the dark tint over the top bar blur is. 0 shows only the blur.</description>
     </key>
     <key name="blur-overview" type="b">
       <default>true</default>
@@ -93,6 +94,18 @@
       <default>'static'</default>
       <summary>Dock blur type</summary>
       <description>"static" blurs a copy of the wallpaper (fast). "dynamic" blurs whatever is behind the dock, windows included.</description>
+    </key>
+    <key name="dock-tint-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.3</default>
+      <summary>Dock tint opacity</summary>
+      <description>How strong the glass tint over the dock blur is, when the dock has the glass background. It is dark or light with the system style. 0 shows only the blur.</description>
+    </key>
+    <key name="overview-tint-opacity" type="d">
+      <range min="0" max="1"/>
+      <default>0.0</default>
+      <summary>Overview tint opacity</summary>
+      <description>How strong the dark tint over the overview blur is. 0 shows only the blur.</description>
     </key>
     <key name="dock-transparent" type="b">
       <default>true</default>
@@ -276,6 +289,12 @@
       <default>18</default>
       <summary>Control Center item shadow</summary>
       <description>How dark the shadow under each module and tile is, in percent. 0 means no shadow.</description>
+    </key>
+    <key name="control-center-padding" type="i">
+      <range min="0" max="32"/>
+      <default>14</default>
+      <summary>Control Center padding</summary>
+      <description>Space between the edge of Control Center and its items, in pixels, in the macOS layout.</description>
     </key>
     <key name="control-center-spacing" type="i">
       <range min="0" max="24"/>

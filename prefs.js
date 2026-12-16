@@ -141,6 +141,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('Corner radius'), _('In pixels'), 0, 30, 1, 0));
         look.add(spinRow(settings, 'control-center-item-shadow',
             _('Shadow'), _('How dark, in percent. 0 means no shadow.'), 0, 100, 5, 0));
+        look.add(spinRow(settings, 'control-center-padding',
+            _('Padding'), _('Space around the items, in pixels'), 0, 32, 1, 0));
         look.add(spinRow(settings, 'control-center-spacing',
             _('Spacing'), _('Gap between items, in pixels'), 0, 24, 1, 0));
         const syncLook = () => {
@@ -233,8 +235,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         });
         panel.add(switchRow(settings, 'blur-panel', _('Blur the top bar'), null));
         panel.add(comboRow(settings, 'panel-blur-mode', _('Blur type'), null, blurTypes));
-        panel.add(switchRow(settings, 'panel-transparent',
-            _('Transparent background'), _('Only the blur shows behind the bar')));
+        panel.add(spinRow(settings, 'panel-tint-opacity',
+            _('Tint opacity'), _('A dark tint over the blur. 0 shows only the blur.'), 0, 1, 0.05, 2));
         panel.add(switchRow(settings, 'panel-unblur-in-overview',
             _('Remove blur in the overview'), _('The overview background is blurred already')));
         strength(panel, 'panel');
@@ -247,13 +249,17 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         dock.add(switchRow(settings, 'blur-dock', _('Blur the dock'), null));
         dock.add(comboRow(settings, 'dock-blur-mode', _('Blur type'), null, blurTypes));
         dock.add(switchRow(settings, 'dock-transparent',
-            _('Glass background'), _('Replaces the dock background with a faint tint')));
+            _('Glass background'), _('Replaces the dock background with a tint that is dark or light with the system style')));
+        dock.add(spinRow(settings, 'dock-tint-opacity',
+            _('Tint opacity'), _('For the glass background. 0 shows only the blur.'), 0, 1, 0.05, 2));
         strength(dock, 'dock');
         page.add(dock);
 
         const overview = new Adw.PreferencesGroup({title: _('Overview')});
         overview.add(switchRow(settings, 'blur-overview', _('Overview and app grid'), null));
         overview.add(switchRow(settings, 'blur-app-folders', _('App folders'), null));
+        overview.add(spinRow(settings, 'overview-tint-opacity',
+            _('Tint opacity'), _('A dark tint over the blurred background. 0 shows only the blur.'), 0, 1, 0.05, 2));
         strength(overview, 'overview');
         page.add(overview);
 

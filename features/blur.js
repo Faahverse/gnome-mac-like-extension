@@ -50,7 +50,6 @@ export class BlurFeature extends Feature {
         'blur-panel',
         'panel-blur-mode',
         'panel-unblur-in-overview',
-        'panel-transparent',
         'blur-overview',
         'blur-dock',
         'dock-blur-mode',
@@ -211,10 +210,8 @@ export class BlurFeature extends Feature {
     // --- top bar ---------------------------------------------------------------
 
     _blurPanel() {
-        if (this.settings.get_boolean('panel-transparent'))
-            this._addStyle(Main.panel, 'maclike-transparent-panel');
-        else
-            this._addStyle(Main.panel, 'maclike-translucent-panel');
+        // The bar's own background goes; its tint comes from glass.js.
+        this._addStyle(Main.panel, 'maclike-transparent-panel');
 
         let setBlurred;
         if (this.settings.get_string('panel-blur-mode') === 'dynamic') {
@@ -284,6 +281,19 @@ export class BlurFeature extends Feature {
                 container: this._overviewGroup,
                 monitorIndex: i,
                 vignette: false,
+            }));
+        }
+
+        // A tint over the blurred wallpaper, from the settings (glass.js
+        // gives it its color). It is above the backgrounds, so the blur
+        // effect on the group leaves it a flat color.
+        for (const monitor of Main.layoutManager.monitors) {
+            this._overviewGroup.add_child(new St.Widget({
+                style_class: 'maclike-overview-tint',
+                x: monitor.x,
+                y: monitor.y,
+                width: monitor.width,
+                height: monitor.height,
             }));
         }
     }

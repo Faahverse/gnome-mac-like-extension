@@ -9,24 +9,20 @@
 
 /* ---- Top bar: see-through so the blur behind it shows ------------------ */
 
+/* The tint over the blur comes from features/glass.js. */
 #panel.maclike-transparent-panel {
-  background-color: transparent !important;
   box-shadow: none !important;
 }
 
-#panel.maclike-translucent-panel {
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-#panel.maclike-translucent-panel:overview {
-  background-color: transparent;
+#panel.maclike-transparent-panel:overview {
+  background-color: transparent !important;
 }
 
 /* ---- Dock (Dash to Dock, Ubuntu Dock): glass instead of a solid fill ----- */
 
+/* The tint and outline come from features/glass.js, and follow the light or
+   dark style. */
 .maclike-transparent-dock .dash-background {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: none !important;
 }
 

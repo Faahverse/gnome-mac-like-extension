@@ -328,7 +328,7 @@ export class ControlCenterFeature extends Feature {
         'control-center-order', 'control-center-top-bar', 'control-center-hidden',
         'control-center-layout',
         'control-center-item-radius', 'control-center-item-shadow',
-        'control-center-spacing',
+        'control-center-spacing', 'control-center-padding',
     ];
 
     constructor(settings) {
@@ -576,7 +576,8 @@ export class ControlCenterFeature extends Feature {
         this._itemStyle.load(this._itemCss());
     }
 
-    // Corner radius and shadow of the modules and tiles, from the settings.
+    // Padding of the panel, and corner radius and shadow of the modules and
+    // tiles, from the settings.
     _itemCss() {
         const radius = this.settings.get_int('control-center-item-radius');
         const shadow = this.settings.get_int('control-center-item-shadow') / 100;
@@ -586,7 +587,12 @@ export class ControlCenterFeature extends Feature {
         const boxShadow = shadow > 0
             ? `0 ${Math.round(1 + shadow * 4)}px ${Math.round(3 + shadow * 12)}px 0 rgba(0, 0, 0, ${Math.min(1, shadow).toFixed(2)})`
             : 'none';
+        const padding = this.settings.get_int('control-center-padding');
         return `
+${scope} {
+  padding: ${padding}px !important;
+}
+
 ${items} {
   border-radius: ${radius}px !important;
   box-shadow: ${boxShadow} !important;
