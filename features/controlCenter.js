@@ -29,6 +29,7 @@ import {
 } from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 import {CC_ITEMS, completeOrder} from '../lib/ccItems.js';
+import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {MacControlCenterLayout, Role} from '../lib/macCcLayout.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
@@ -326,6 +327,8 @@ export class ControlCenterFeature extends Feature {
         'control-center-split', 'control-center-single-icon',
         'control-center-order', 'control-center-top-bar', 'control-center-hidden',
         'control-center-layout',
+        'control-center-item-radius', 'control-center-item-shadow',
+        'control-center-spacing',
     ];
 
     constructor(settings) {
@@ -381,11 +384,37 @@ export class ControlCenterFeature extends Feature {
         this._removeMacLayout();
         this._restoreGrid();
         this._restoreIndicators();
+        this._restoreIcons();
         this._qs = null;
+    }
+
+    // GNOME gives the keyboard backlight the same sun icon as the display,
+    // so the two can't be told apart. Use the keyboard brightness icon.
+    _fixIcons() {
+        this._oldIcons = [];
+        const item = findItem(this._qs, 'keyboard-brightness');
+        const icon = 'keyboard-brightness-symbolic';
+        let exists = true;
+        try {
+            exists = new St.IconTheme().has_icon(icon);
+        } catch (e) {
+            // Older St: assume the icon theme has it.
+        }
+        if (!item || !exists || item.iconName === icon)
+            return;
+        this._oldIcons.push([item, item.iconName]);
+        item.iconName = icon;
+    }
+
+    _restoreIcons() {
+        for (const [item, icon] of this._oldIcons ?? [])
+            item.iconName = icon;
+        this._oldIcons = null;
     }
 
     _setUp() {
         this._order = completeOrder(this.settings.get_strv('control-center-order'));
+        this._fixIcons();
 
         if (this.settings.get_boolean('control-center-single-icon'))
             this._useSingleIcon();
@@ -528,8 +557,8 @@ export class ControlCenterFeature extends Feature {
                 this._spans.set(child, gnomeLayout.get_child_meta(grid, child)?.columnSpan ?? 1);
         }
 
-        this._macLayout = new MacControlCenterLayout(overlay,
-            10, 10);
+        const spacing = this.settings.get_int('control-center-spacing');
+        this._macLayout = new MacControlCenterLayout(overlay, spacing, spacing);
         grid.layout_manager = this._macLayout;
         for (const [child, span] of this._spans)
             this._macLayout.child_set_property(grid, child, 'column-span', span);
@@ -542,6 +571,32 @@ export class ControlCenterFeature extends Feature {
 
         this._card = new St.Widget({style_class: 'maclike-cc-card'});
         this._addDecoration(this._card, Role.CARD, null);
+
+        this._itemStyle = new DynamicStylesheet('control-center');
+        this._itemStyle.load(this._itemCss());
+    }
+
+    // Corner radius and shadow of the modules and tiles, from the settings.
+    _itemCss() {
+        const radius = this.settings.get_int('control-center-item-radius');
+        const shadow = this.settings.get_int('control-center-item-shadow') / 100;
+        const scope = '.quick-settings.maclike-cc-mac';
+        const items = ['maclike-cc-card', 'maclike-cc-module', 'maclike-cc-wide', 'maclike-cc-tile']
+            .map(c => `${scope} .${c}`).join(',\n');
+        const boxShadow = shadow > 0
+            ? `0 ${Math.round(1 + shadow * 4)}px ${Math.round(3 + shadow * 12)}px 0 rgba(0, 0, 0, ${Math.min(1, shadow).toFixed(2)})`
+            : 'none';
+        return `
+${items} {
+  border-radius: ${radius}px !important;
+  box-shadow: ${boxShadow} !important;
+}
+
+${scope} .maclike-cc-row,
+${scope} .maclike-cc-row .quick-toggle {
+  border-radius: ${Math.max(0, radius - 4)}px !important;
+}
+`;
     }
 
     _addDecoration(actor, role, owner) {
@@ -726,6 +781,8 @@ export class ControlCenterFeature extends Feature {
     }
 
     _removeMacLayout() {
+        this._itemStyle?.unload();
+        this._itemStyle = null;
         if (!this._macLayout)
             return;
         const grid = this._qs?.menu?._grid;

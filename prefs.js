@@ -109,6 +109,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         notifications.add(switchRow(settings, 'macos-notifications',
             _('macOS-style banners'),
             _('Show banners at the top right and slide them in from the right')));
+        notifications.add(spinRow(settings, 'notification-banner-width',
+            _('Width'), _('In pixels, 240 or more. 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
         page.add(notifications);
 
         return page;
@@ -132,6 +134,24 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('One Control Center icon'),
             _('Instead of a row of status icons. Camera, microphone, location and screen sharing icons stay.')));
         page.add(general);
+
+        const look = new Adw.PreferencesGroup({
+            title: _('Item style'),
+            description: _('For the macOS layout'),
+        });
+        look.add(spinRow(settings, 'control-center-item-radius',
+            _('Corner radius'), _('In pixels'), 0, 30, 1, 0));
+        look.add(spinRow(settings, 'control-center-item-shadow',
+            _('Shadow'), _('How dark, in percent. 0 means no shadow.'), 0, 100, 5, 0));
+        look.add(spinRow(settings, 'control-center-spacing',
+            _('Spacing'), _('Gap between items, in pixels'), 0, 24, 1, 0));
+        const syncLook = () => {
+            look.sensitive = settings.get_string('control-center-layout') === 'macos';
+        };
+        const lookId = settings.connect('changed::control-center-layout', syncLook);
+        look.connect('destroy', () => settings.disconnect(lookId));
+        syncLook();
+        page.add(look);
 
         const layout = new Adw.PreferencesGroup({
             title: _('Quick Settings items'),
@@ -201,23 +221,25 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             ['dynamic', _('Dynamic (shows windows behind)')],
         ];
 
-        const shell = new Adw.PreferencesGroup({
-            title: _('Top bar, dock and overview'),
+        // Each part has its own strength and brightness.
+        const strength = (group, part) => {
+            group.add(spinRow(settings, `${part}-blur-sigma`,
+                _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
+            group.add(spinRow(settings, `${part}-blur-brightness`,
+                _('Brightness'), _('Lower is darker'), 0, 1, 0.05, 2));
+        };
+
+        const panel = new Adw.PreferencesGroup({
+            title: _('Top bar'),
             description: _('Works like Blur my Shell: a blurred copy of the wallpaper by default'),
         });
-        shell.add(spinRow(settings, 'blur-sigma',
-            _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
-        shell.add(spinRow(settings, 'blur-brightness',
-            _('Brightness'), _('Lower is darker'), 0, 1, 0.05, 2));
-        page.add(shell);
-
-        const panel = new Adw.PreferencesGroup({title: _('Top bar')});
         panel.add(switchRow(settings, 'blur-panel', _('Blur the top bar'), null));
         panel.add(comboRow(settings, 'panel-blur-mode', _('Blur type'), null, blurTypes));
         panel.add(switchRow(settings, 'panel-transparent',
             _('Transparent background'), _('Only the blur shows behind the bar')));
         panel.add(switchRow(settings, 'panel-unblur-in-overview',
             _('Remove blur in the overview'), _('The overview background is blurred already')));
+        strength(panel, 'panel');
         page.add(panel);
 
         const dock = new Adw.PreferencesGroup({
@@ -228,11 +250,13 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         dock.add(comboRow(settings, 'dock-blur-mode', _('Blur type'), null, blurTypes));
         dock.add(switchRow(settings, 'dock-transparent',
             _('Glass background'), _('Replaces the dock background with a faint tint')));
+        strength(dock, 'dock');
         page.add(dock);
 
         const overview = new Adw.PreferencesGroup({title: _('Overview')});
         overview.add(switchRow(settings, 'blur-overview', _('Overview and app grid'), null));
         overview.add(switchRow(settings, 'blur-app-folders', _('App folders'), null));
+        strength(overview, 'overview');
         page.add(overview);
 
         const popups = new Adw.PreferencesGroup({

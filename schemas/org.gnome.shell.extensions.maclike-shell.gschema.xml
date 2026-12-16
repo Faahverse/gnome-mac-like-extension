@@ -3,17 +3,41 @@
   <schema id="org.gnome.shell.extensions.maclike-shell" path="/org/gnome/shell/extensions/maclike-shell/">
 
     <!-- Blur -->
-    <key name="blur-sigma" type="i">
+    <key name="panel-blur-sigma" type="i">
       <range min="0" max="100"/>
       <default>30</default>
-      <summary>Blur strength</summary>
-      <description>Blur sigma, in pixels, for the top bar, docks, overview and app folders.</description>
+      <summary>Blur strength for the top bar</summary>
+      <description>Blur sigma, in pixels, for the top bar.</description>
     </key>
-    <key name="blur-brightness" type="d">
+    <key name="panel-blur-brightness" type="d">
       <range min="0.0" max="1.0"/>
       <default>0.6</default>
-      <summary>Blur brightness</summary>
-      <description>Darkens the blur behind the top bar, docks, overview and app folders. 1.0 keeps it unchanged.</description>
+      <summary>Blur brightness for the top bar</summary>
+      <description>Darkens the blur behind the top bar. 1.0 keeps it unchanged.</description>
+    </key>
+    <key name="dock-blur-sigma" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Blur strength for the dock</summary>
+      <description>Blur sigma, in pixels, for the dock.</description>
+    </key>
+    <key name="dock-blur-brightness" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Blur brightness for the dock</summary>
+      <description>Darkens the blur behind the dock. 1.0 keeps it unchanged.</description>
+    </key>
+    <key name="overview-blur-sigma" type="i">
+      <range min="0" max="100"/>
+      <default>30</default>
+      <summary>Blur strength for the overview and app folders</summary>
+      <description>Blur sigma, in pixels, for the overview and app folders.</description>
+    </key>
+    <key name="overview-blur-brightness" type="d">
+      <range min="0.0" max="1.0"/>
+      <default>0.6</default>
+      <summary>Blur brightness for the overview and app folders</summary>
+      <description>Darkens the blur behind the overview and app folders. 1.0 keeps it unchanged.</description>
     </key>
     <key name="popup-sigma" type="i">
       <range min="0" max="100"/>
@@ -240,6 +264,30 @@
       <default>'macos'</default>
       <summary>Quick Settings layout</summary>
       <description>macos arranges Quick Settings like Control Center in macOS Big Sur to Sequoia; gnome keeps GNOME's grid.</description>
+    </key>
+    <key name="control-center-item-radius" type="i">
+      <range min="0" max="30"/>
+      <default>12</default>
+      <summary>Control Center item corner radius</summary>
+      <description>Corner radius, in pixels, of the modules and tiles in the macOS Quick Settings layout.</description>
+    </key>
+    <key name="control-center-item-shadow" type="i">
+      <range min="0" max="100"/>
+      <default>18</default>
+      <summary>Control Center item shadow</summary>
+      <description>How dark the shadow under each module and tile is, in percent. 0 means no shadow.</description>
+    </key>
+    <key name="control-center-spacing" type="i">
+      <range min="0" max="24"/>
+      <default>10</default>
+      <summary>Control Center item spacing</summary>
+      <description>Gap, in pixels, between the modules and tiles in the macOS Quick Settings layout.</description>
+    </key>
+    <key name="notification-banner-width" type="i">
+      <range min="0" max="800"/>
+      <default>0</default>
+      <summary>Notification banner width</summary>
+      <description>Width of notification banners in pixels. 0 keeps GNOME's width.</description>
     </key>
     <key name="notification-center-width" type="i">
       <range min="0" max="800"/>

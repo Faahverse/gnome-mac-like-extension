@@ -39,8 +39,12 @@ const DOCK_CONTAINER_NAME = 'dashtodockContainer';
 export class BlurFeature extends Feature {
     static keys = [
         'notification-center-layout',
-        'blur-sigma',
-        'blur-brightness',
+        'panel-blur-sigma',
+        'panel-blur-brightness',
+        'dock-blur-sigma',
+        'dock-blur-brightness',
+        'overview-blur-sigma',
+        'overview-blur-brightness',
         'popup-sigma',
         'popup-brightness',
         'blur-panel',
@@ -142,10 +146,12 @@ export class BlurFeature extends Feature {
 
     // --- settings ------------------------------------------------------------
 
-    get _shellParams() {
+    // Strength and brightness for one part: 'panel', 'dock' or 'overview'
+    // (the overview's also covers app folders).
+    _shellParams(part) {
         return {
-            sigma: this.settings.get_int('blur-sigma'),
-            brightness: this.settings.get_double('blur-brightness'),
+            sigma: this.settings.get_int(`${part}-blur-sigma`),
+            brightness: this.settings.get_double(`${part}-blur-brightness`),
         };
     }
 
@@ -212,7 +218,7 @@ export class BlurFeature extends Feature {
         let setBlurred;
         if (this.settings.get_string('panel-blur-mode') === 'dynamic') {
             this._noOffscreen(Main.panel);
-            this._addLiveBlur(Main.panel, this._shellParams);
+            this._addLiveBlur(Main.panel, this._shellParams('panel'));
             const effect = Main.panel.get_effect(EFFECT_NAME);
             setBlurred = blurred => {
                 effect.enabled = blurred;
@@ -222,7 +228,7 @@ export class BlurFeature extends Feature {
                 target: Main.panel,
                 parent: Main.layoutManager.panelBox,
                 below: null,
-                ...this._shellParams,
+                ...this._shellParams('panel'),
             });
             setBlurred = blurred => {
                 surface.holder?.ease({
@@ -251,7 +257,7 @@ export class BlurFeature extends Feature {
         });
         Main.layoutManager.overviewGroup.insert_child_at_index(this._overviewGroup, 0);
 
-        const {sigma, brightness} = this._shellParams;
+        const {sigma, brightness} = this._shellParams('overview');
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         this._overviewGroup.add_effect_with_name(OVERVIEW_EFFECT_NAME,
             new Shell.BlurEffect({
@@ -325,7 +331,7 @@ export class BlurFeature extends Feature {
             // blur needs every parent drawn straight to the screen.
             for (let a = background.get_parent(); a && a !== Main.uiGroup; a = a.get_parent())
                 this._noOffscreen(a);
-            this._addLiveBlur(background, this._shellParams);
+            this._addLiveBlur(background, this._shellParams('dock'));
             return {dash, surface: null};
         }
 
@@ -333,7 +339,7 @@ export class BlurFeature extends Feature {
             target: background,
             parent: dash,
             below: background,
-            ...this._shellParams,
+            ...this._shellParams('dock'),
         });
         return {dash, surface};
     }
@@ -368,7 +374,7 @@ export class BlurFeature extends Feature {
         const box = dialog._viewBox ?? dialog.child;
         this._noOffscreen(dialog);
         this._noOffscreen(box);
-        this._addLiveBlur(box, this._shellParams);
+        this._addLiveBlur(box, this._shellParams('overview'));
         this._addStyle(box, 'maclike-blurred-folder');
     }
 

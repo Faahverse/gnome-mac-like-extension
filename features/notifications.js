@@ -15,6 +15,7 @@ const SLIDE_MARGIN = 24; // px past the banner's own width
 export class NotificationsFeature extends Feature {
     static keys = [
         'macos-notifications',
+        'notification-banner-width',
         'panel-corner-radius',
         'panel-opacity',
         'animation-style',
@@ -27,6 +28,11 @@ export class NotificationsFeature extends Feature {
     }
 
     shouldEnable() {
+        return this.settings.get_boolean('macos-notifications') ||
+            this.settings.get_int('notification-banner-width') > 0;
+    }
+
+    get _macos() {
         return this.settings.get_boolean('macos-notifications');
     }
 
@@ -41,14 +47,17 @@ export class NotificationsFeature extends Feature {
             return;
         }
 
-        this._oldAlignment = tray.bannerAlignment;
-        tray.bannerAlignment = Clutter.ActorAlign.END;
+        if (this._macos) {
+            this._oldAlignment = tray.bannerAlignment;
+            tray.bannerAlignment = Clutter.ActorAlign.END;
+        }
 
         for (const child of this._bin.get_children())
             this._styleBanner(child);
         this._signals.connect(this._bin, 'child-added', (_bin, banner) => {
             this._styleBanner(banner);
-            this._slideIn(banner);
+            if (this._macos)
+                this._slideIn(banner);
         });
     }
 
@@ -60,7 +69,7 @@ export class NotificationsFeature extends Feature {
             entry.animation?.stop();
             banner.translation_x = 0;
             banner.remove_style_class_name('maclike-banner');
-            banner.set_style(entry.oldStyle);
+            banner.set_style(entry.oldStyle ?? null);
         }
         this._banners = null;
 
@@ -75,8 +84,15 @@ export class NotificationsFeature extends Feature {
             return;
 
         const oldStyle = banner.get_style();
-        banner.add_style_class_name('maclike-banner');
-        banner.set_style(`${oldStyle ?? ''}${panelInlineStyle(this.settings)}`);
+        let style = oldStyle ?? '';
+        if (this._macos) {
+            banner.add_style_class_name('maclike-banner');
+            style += panelInlineStyle(this.settings);
+        }
+        const width = this.settings.get_int('notification-banner-width');
+        if (width > 0)
+            style += `width: ${Math.max(width, 240)}px;`;
+        banner.set_style(style || null);
         this._banners.set(banner, {oldStyle, animation: null});
 
         this._signals.connect(banner, 'destroy', () => {

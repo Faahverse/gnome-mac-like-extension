@@ -208,6 +208,21 @@
   padding: 0 !important;
 }
 
+/* One scroller for the whole column. The column keeps a margin inside it,
+   so the cards' shadows have room and are not cut off at the sides. */
+.maclike-nc .maclike-nc-scroll {
+  padding: 0;
+  margin: 0;
+}
+
+.maclike-nc .maclike-nc-scroll-box {
+  padding: 0;
+}
+
+.maclike-nc .maclike-nc-scroll-box > #calendarArea {
+  margin: 8px 16px 24px 16px;
+}
+
 /* The cards. */
 .maclike-nc .message,
 .maclike-nc .datemenu-today-button,
@@ -315,7 +330,7 @@
   color: #ffffff !important;
 }
 
-/* The Clear row, as a small card under the notifications. */
+/* The Clear row, as a small card above the notifications. */
 .maclike-nc .message-list-controls {
   padding: 4px 8px !important;
   border-radius: 99px !important;

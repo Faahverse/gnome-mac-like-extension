@@ -96,6 +96,7 @@ export class NotificationCenterFeature extends Feature {
 
         this._setUpControls(messageList);
         this._setUpWidgets();
+        this._setUpScrolling();
 
         this._stylesheet = new DynamicStylesheet('notification-center');
         this._stylesheet.load(
@@ -131,16 +132,8 @@ export class NotificationCenterFeature extends Feature {
 
         this._removeWidgets();
 
-        if (this._controls) {
-            this._controls.visible = true;
-            if (this._clearButton && this._placeholder)
-                this._clearButton.visible = !this._placeholder.visible;
-        }
-        this._controls = null;
-        this._clearButton = null;
-        if (this._messageList)
-            this._messageList.visible = true;
-        this._messageList = null;
+        this._removeScrolling();
+        this._restoreControls();
 
         if (this._placeholder) {
             this._placeholder.set_height(-1);
@@ -159,10 +152,10 @@ export class NotificationCenterFeature extends Feature {
 
     // --- the Clear row ---
 
-    // macOS shows no Clear button when there are no notifications. GNOME
-    // hides the button itself, but here its row is a card of its own, so
-    // the whole row goes when nothing in it is showing, and comes back
-    // when a notification arrives.
+    // The Clear row goes above the notifications, and only shows when at
+    // least one of them can be cleared (GNOME's clearable list leaves out
+    // things like a playing media player). With nothing in the list, the
+    // list takes no room either, so the first widget moves up to the top.
     _setUpControls(messageList) {
         this._controls = [...descendants(messageList)]
             .find(a => a.has_style_class_name?.('message-list-controls')) ?? null;
@@ -171,20 +164,37 @@ export class NotificationCenterFeature extends Feature {
         if (!this._controls)
             return;
 
+        // Above the list.
+        const parent = this._controls.get_parent();
+        this._controlsIndex = parent.get_children().indexOf(this._controls);
+        parent.set_child_at_index(this._controls, 0);
+
+        const view = messageList._messageView ?? null;
+        const clearable = () => {
+            if (view && view.canClear !== undefined)
+                return view.canClear;
+            // Older GNOME: the button only reacts when there is something
+            // to clear.
+            return this._clearButton?.reactive ?? true;
+        };
+
         const sync = () => {
             if (!this._controls)
                 return;
-            if (this._clearButton && this._placeholder)
-                this._clearButton.visible = !this._placeholder.visible;
+            const empty = this._placeholder?.visible ?? false;
+            if (this._clearButton)
+                this._clearButton.visible = !empty && clearable();
             this._controls.visible = this._controls.get_children()
                 .some(child => child.visible);
-            // With nothing in it, the list takes no room either, so the
-            // date card moves up to the top.
             if (this._placeholder)
-                this._messageList.visible = !this._placeholder.visible;
+                this._messageList.visible = !empty;
         };
         if (this._placeholder)
             this._signals.connect(this._placeholder, 'notify::visible', sync);
+        if (view && view.canClear !== undefined)
+            this._signals.connect(view, 'notify::can-clear', sync);
+        if (this._clearButton)
+            this._signals.connect(this._clearButton, 'notify::reactive', sync);
         const watchChild = child => this._signals.connect(child, 'notify::visible', sync);
         this._controls.get_children().forEach(watchChild);
         this._signals.connect(this._controls, 'child-added', (_box, child) => {
@@ -192,6 +202,140 @@ export class NotificationCenterFeature extends Feature {
             sync();
         });
         sync();
+    }
+
+    _restoreControls() {
+        if (this._controls) {
+            const parent = this._controls.get_parent();
+            if (parent && this._controlsIndex >= 0)
+                parent.set_child_at_index(this._controls, this._controlsIndex);
+            this._controls.visible = true;
+            if (this._clearButton && this._placeholder)
+                this._clearButton.visible = !this._placeholder.visible;
+        }
+        this._controls = null;
+        this._clearButton = null;
+        if (this._messageList)
+            this._messageList.visible = true;
+        this._messageList = null;
+    }
+
+    // --- one scroller for everything ---
+
+    // GNOME scrolls the notifications and the widgets each on their own.
+    // Here the whole column scrolls as one, like macOS: the two inner
+    // scrollers stop scrolling and clipping, and one scroller is put around
+    // the whole column. It never scrolls sideways.
+    _setUpScrolling() {
+        const area = this._area;
+        const bin = area.get_parent();
+        if (!bin)
+            return;
+
+        this._innerScrolls = [];
+        for (const scroll of [this._messageList?._scrollView, this._dateMenu._displaysSection]) {
+            if (!(scroll instanceof St.ScrollView))
+                continue;
+            const viewport = scroll.get_child?.() ?? scroll.child;
+            const saved = {
+                scroll,
+                viewport,
+                vpolicy: scroll.vscrollbar_policy,
+                hpolicy: scroll.hscrollbar_policy,
+                mouse: scroll.enable_mouse_scrolling,
+                clip: viewport?.clip_to_view,
+            };
+            this._innerScrolls.push(saved);
+            scroll.vscrollbar_policy = St.PolicyType.NEVER;
+            scroll.hscrollbar_policy = St.PolicyType.NEVER;
+            scroll.enable_mouse_scrolling = false;
+            // Clipping would cut off the cards' shadows at the sides.
+            if (viewport && saved.clip !== undefined)
+                viewport.clip_to_view = false;
+        }
+
+        // The column goes in a box inside the new scroller, with room
+        // around it for the cards' shadows.
+        this._areaIndex = bin.get_children().indexOf(area);
+        bin.remove_child(area);
+        this._scrollBox = new St.BoxLayout({
+            style_class: 'maclike-nc-scroll-box',
+            x_expand: true,
+        });
+        this._scrollBox.add_child(area);
+        this._scroll = new St.ScrollView({
+            style_class: 'maclike-nc-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            x_expand: true,
+            y_expand: true,
+        });
+        if (this._scroll.set_child)
+            this._scroll.set_child(this._scrollBox);
+        else
+            this._scroll.add_actor(this._scrollBox);
+        bin.insert_child_at_index(this._scroll, Math.max(0, this._areaIndex));
+
+        // Scrolling over the month scrolls the Notification Center instead
+        // of changing the month, and sideways scrolling does nothing. The
+        // arrows still change the month.
+        const calendar = this._dateMenu._calendar;
+        this._calendarActions = (calendar?.get_actions?.() ?? [])
+            .filter(a => Clutter.ScrollController && a instanceof Clutter.ScrollController && a.enabled);
+        this._calendarActions.forEach(a => (a.enabled = false));
+        if (calendar) {
+            this._signals.connect(calendar, 'scroll-event', (_actor, event) => {
+                let dy = 0;
+                switch (event.get_scroll_direction()) {
+                case Clutter.ScrollDirection.UP:
+                    dy = -1;
+                    break;
+                case Clutter.ScrollDirection.DOWN:
+                    dy = 1;
+                    break;
+                case Clutter.ScrollDirection.SMOOTH:
+                    dy = event.get_scroll_delta()[1];
+                    break;
+                }
+                const adjustment = this._scroll?.vadjustment ?? this._scroll?.get_vscroll_bar?.()?.get_adjustment?.();
+                if (dy && adjustment)
+                    adjustment.adjust_for_scroll_event(dy);
+                return Clutter.EVENT_STOP;
+            });
+        }
+
+        // Back to the top each time it opens.
+        this._signals.connect(this._dateMenu.menu, 'open-state-changed', (_m, open) => {
+            if (open && this._scroll?.vadjustment)
+                this._scroll.vadjustment.value = 0;
+        });
+    }
+
+    _removeScrolling() {
+        this._calendarActions?.forEach(a => (a.enabled = true));
+        this._calendarActions = null;
+
+        if (this._scroll) {
+            const bin = this._scroll.get_parent();
+            const area = this._area;
+            if (area?.get_parent() === this._scrollBox)
+                this._scrollBox.remove_child(area);
+            this._scroll.destroy();
+            if (bin && area && !area.get_parent())
+                bin.insert_child_at_index(area, Math.max(0, this._areaIndex ?? 0));
+        }
+        this._scroll = null;
+        this._scrollBox = null;
+
+        for (const saved of this._innerScrolls ?? []) {
+            saved.scroll.vscrollbar_policy = saved.vpolicy;
+            saved.scroll.hscrollbar_policy = saved.hpolicy;
+            saved.scroll.enable_mouse_scrolling = saved.mouse;
+            if (saved.viewport && saved.clip !== undefined)
+                saved.viewport.clip_to_view = saved.clip;
+        }
+        this._innerScrolls = null;
     }
 
     // --- widgets ---
