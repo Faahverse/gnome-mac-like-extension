@@ -514,13 +514,45 @@
   padding: 4px 2px;
 }
 
-.maclike-cc-mac .maclike-cc-slider .slider {
-  height: 22px;
-  color: #ffffff;
-  -barlevel-height: 22px;
-  -barlevel-background-color: rgba(255, 255, 255, 0.18);
-  -barlevel-active-background-color: rgba(255, 255, 255, 0.92);
-  -slider-handle-radius: 11px;
+/* macOS sliders: a thick pill with a white fill, a white knob at its end
+   and the icon inside, at the left. Used in Control Center and in the Sound
+   and Display menus in the top bar. */
+.slider.maclike-mac-slider {
+  height: 26px !important;
+  color: #ffffff !important;
+  -barlevel-height: 26px !important;
+  -barlevel-background-color: rgba(255, 255, 255, 0.18) !important;
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.92) !important;
+  -barlevel-overdrive-color: rgba(255, 255, 255, 0.92) !important;
+  -barlevel-border-width: 0 !important;
+  -slider-handle-radius: 13px !important;
+  -slider-handle-border-width: 0 !important;
+}
+
+.maclike-slider-track .maclike-slider-icon,
+.maclike-cc-mac .maclike-cc-slider .icon-button.maclike-slider-icon {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 0 0 5px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  color: rgba(0, 0, 0, 0.55) !important;
+  icon-size: 16px;
+}
+
+.maclike-cc-mac .maclike-cc-slider .icon-button.maclike-slider-icon StIcon {
+  icon-size: 16px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.maclike-cc-mac .maclike-cc-slider .icon-button.maclike-slider-icon:hover {
+  color: rgba(0, 0, 0, 0.8) !important;
+}
+
+.maclike-module-slider-row .maclike-slider-track {
+  padding: 2px 0;
 }
 
 .maclike-cc-mac .maclike-cc-slider .quick-toggle-menu-button,
@@ -772,10 +804,11 @@
   color: rgba(0, 0, 0, 0.88) !important;
 }
 
-.maclike-light .maclike-cc-mac .maclike-cc-slider .slider {
-  color: #ffffff;
-  -barlevel-background-color: rgba(0, 0, 0, 0.14);
-  -barlevel-active-background-color: #ffffff;
+.maclike-light .slider.maclike-mac-slider {
+  color: #ffffff !important;
+  -barlevel-background-color: rgba(0, 0, 0, 0.12) !important;
+  -barlevel-active-background-color: #ffffff !important;
+  -barlevel-overdrive-color: #ffffff !important;
 }
 
 .maclike-light .maclike-cc-mac .maclike-cc-slider .quick-toggle-menu-button,

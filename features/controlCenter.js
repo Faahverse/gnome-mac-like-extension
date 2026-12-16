@@ -206,17 +206,32 @@ const ModuleButton = GObject.registerClass({
 
         // A slider tied to GNOME's own one, for Sound, Microphone, Display.
         if (isSlider) {
+            // Like macOS: a thick pill with the icon inside it, at the left.
             const row = new St.BoxLayout({style_class: 'maclike-module-slider-row'});
-            const icon = new St.Icon({style_class: 'popup-menu-icon'});
-            this._followIcon(icon);
+            const track = new St.Widget({
+                style_class: 'maclike-slider-track',
+                layout_manager: new Clutter.BinLayout(),
+                x_expand: true,
+            });
             const slider = new Slider.Slider(item.slider.value);
+            slider.add_style_class_name('maclike-mac-slider');
             slider.x_expand = true;
             slider.accessible_name = this._info.title;
             this._bind(item.slider, 'maximum-value', slider, 'maximum-value');
             this._bind(item.slider, 'value', slider, 'value',
                 GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL);
-            row.add_child(icon);
-            row.add_child(slider);
+            const icon = new St.Icon({
+                style_class: 'maclike-slider-icon',
+                // BinLayout only lines a child up at the start when it expands.
+                x_expand: true,
+                x_align: Clutter.ActorAlign.START,
+                y_align: Clutter.ActorAlign.CENTER,
+                reactive: false,
+            });
+            this._followIcon(icon);
+            track.add_child(slider);
+            track.add_child(icon);
+            row.add_child(track);
             this.menu.box.add_child(row);
         }
 
@@ -723,8 +738,52 @@ ${scope} .maclike-cc-row .quick-toggle {
             return;
         }
         item.add_style_class_name(wanted);
-        const undo = wanted === 'maclike-cc-tile' ? this._makeSquare(item) : [];
+        let undo = [];
+        if (wanted === 'maclike-cc-tile')
+            undo = this._makeSquare(item);
+        else if (wanted === 'maclike-cc-slider')
+            undo = this._insetSliderIcon(item);
         this._styled.set(item, {className: wanted, undo});
+    }
+
+    // Like macOS, the slider's icon goes inside the pill, at the left. The
+    // icon stays GNOME's own button, so clicking it still mutes the sound.
+    _insetSliderIcon(item) {
+        const button = item._iconButton;
+        const box = button?.get_parent();
+        const bin = box?.get_children().find(c => c.has_style_class_name?.('slider-bin'));
+        if (!button || !bin || bin.get_parent() !== box)
+            return [];
+        const children = box.get_children();
+        const buttonIndex = children.indexOf(button);
+        const binIndex = children.indexOf(bin);
+        const track = new St.Widget({
+            style_class: 'maclike-slider-track',
+            layout_manager: new Clutter.BinLayout(),
+            x_expand: true,
+        });
+        const oldAlign = [button.x_align, button.y_align, button.x_expand];
+        box.remove_child(button);
+        box.remove_child(bin);
+        track.add_child(bin);
+        track.add_child(button);
+        button.x_align = Clutter.ActorAlign.START;
+        button.y_align = Clutter.ActorAlign.CENTER;
+        // BinLayout only lines a child up at the start when it expands.
+        button.x_expand = true;
+        button.add_style_class_name('maclike-slider-icon');
+        bin.get_child?.()?.add_style_class_name('maclike-mac-slider');
+        box.insert_child_at_index(track, Math.min(buttonIndex, binIndex));
+        return [() => {
+            bin.get_child?.()?.remove_style_class_name('maclike-mac-slider');
+            button.remove_style_class_name('maclike-slider-icon');
+            [button.x_align, button.y_align, button.x_expand] = oldAlign;
+            track.remove_child(button);
+            track.remove_child(bin);
+            box.insert_child_at_index(button, Math.min(buttonIndex, box.get_n_children()));
+            box.insert_child_at_index(bin, Math.min(binIndex, box.get_n_children()));
+            track.destroy();
+        }];
     }
 
     _makeSquare(item) {
