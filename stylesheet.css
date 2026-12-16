@@ -237,9 +237,9 @@
 }
 
 .maclike-nc .datemenu-today-button .day-label {
-  color: #ff453a;
+  color: #ff6259;
   font-weight: bold;
-  font-size: 0.9em;
+  font-size: 1em;
 }
 
 .maclike-nc .datemenu-today-button .date-label {
@@ -291,6 +291,27 @@
 
 .maclike-nc .calendar .calendar-day.calendar-today {
   background-color: #ff453a !important;
+  color: #ffffff !important;
+}
+
+/* Day numbers: this month's days bright, weekends a little softer, the
+   days of the months either side faint, like the macOS calendar. */
+.maclike-nc .calendar .calendar-day.calendar-weekday {
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-weight: bold;
+}
+
+.maclike-nc .calendar .calendar-day.calendar-weekend {
+  color: rgba(255, 255, 255, 0.72) !important;
+  font-weight: bold;
+}
+
+.maclike-nc .calendar .calendar-day.calendar-other-month {
+  color: rgba(255, 255, 255, 0.36) !important;
+  font-weight: normal;
+}
+
+.maclike-nc #calendarArea .calendar .calendar-day.calendar-today {
   color: #ffffff !important;
 }
 
@@ -614,9 +635,9 @@
 }
 
 .maclike-nc-clock-date {
-  color: #ff453a;
+  color: #ff6259;
   font-weight: bold;
-  font-size: 0.9em;
+  font-size: 1em;
 }
 
 .maclike-nc-clock-time {
@@ -717,6 +738,27 @@
 .maclike-light .maclike-nc .calendar .calendar-day.calendar-today {
   background-color: #ff453a !important;
   color: #ffffff !important;
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day.calendar-weekday {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day.calendar-weekend {
+  color: rgba(0, 0, 0, 0.58) !important;
+}
+
+.maclike-light .maclike-nc .calendar .calendar-day.calendar-other-month {
+  color: rgba(0, 0, 0, 0.3) !important;
+}
+
+.maclike-light .maclike-nc #calendarArea .calendar .calendar-day.calendar-today {
+  color: #ffffff !important;
+}
+
+.maclike-light .maclike-nc .datemenu-today-button .day-label,
+.maclike-light .maclike-nc-clock-date {
+  color: #e0352b;
 }
 
 .maclike-light .maclike-nc-widget-title,

@@ -11,6 +11,7 @@
 // on disable.
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -100,9 +101,16 @@ export class NotificationCenterFeature extends Feature {
         this._setUpStacks(messageList);
 
         this._stylesheet = new DynamicStylesheet('notification-center');
-        this._stylesheet.load(
-            this._gapCss(this.settings.get_int('notification-center-spacing')) +
-            this._widthCss(this.settings.get_int('notification-center-width')));
+        this._monthSide = 0;
+        this._loadStylesheet();
+        // The month is centered in its card once it has its real size, so
+        // its numbers never run past the right edge.
+        this._signals.connect(this._dateMenu.menu, 'open-state-changed', (_m, open) => {
+            if (open)
+                this._centerMonthLater();
+        });
+        if (this._dateMenu.menu.isOpen)
+            this._centerMonthLater();
 
         if (this.settings.get_boolean('blur-popups'))
             this._setUpBlur();
@@ -128,6 +136,9 @@ export class NotificationCenterFeature extends Feature {
             view.add_style_class_name('vfade');
         this._fades = null;
 
+        if (this._monthLater)
+            GLib.source_remove(this._monthLater);
+        this._monthLater = 0;
         this._stylesheet?.unload();
         this._stylesheet = null;
 
@@ -441,7 +452,9 @@ export class NotificationCenterFeature extends Feature {
             if (!actor) {
                 if (hidden.includes(id))
                     continue;
-                const widget = createWidget(id);
+                // The date card already shows the day; the clock then shows
+                // only the time, so the date never appears twice.
+                const widget = createWidget(id, {showDate: hidden.includes('date')});
                 if (!widget)
                     continue;
                 this._ownWidgets.push(widget);
@@ -489,6 +502,12 @@ export class NotificationCenterFeature extends Feature {
         this._column = null;
     }
 
+    _loadStylesheet() {
+        this._stylesheet.load(
+            this._gapCss(this.settings.get_int('notification-center-spacing')) +
+            this._widthCss(this.settings.get_int('notification-center-width')));
+    }
+
     _widthCss(width) {
         if (!width)
             return '';
@@ -499,19 +518,46 @@ export class NotificationCenterFeature extends Feature {
   width: ${width}px;
 }
 `;
-        // The month keeps its size, so it is centered in its wider card
-        // (8px is its own padding in stylesheet.css).
-        const [, natural] = this._dateMenu?._calendar?.get_preferred_width(-1) ?? [0, 0];
-        const side = Math.floor((width - natural) / 2) + 8;
-        if (natural > 0 && side > 8) {
+        if (this._monthSide > 0) {
             css += `
 .${LAYOUT_CLASS} #calendarArea .calendar {
-  padding-left: ${side}px !important;
-  padding-right: ${side}px !important;
+  padding-left: ${this._monthSide}px !important;
+  padding-right: ${this._monthSide}px !important;
 }
 `;
         }
         return css;
+    }
+
+    _centerMonthLater() {
+        if (this._monthLater)
+            return;
+        // After the menu has been laid out, so the sizes are real.
+        this._monthLater = GLib.idle_add(GLib.PRIORITY_LOW, () => {
+            this._monthLater = 0;
+            this._centerMonth();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    /**
+     * Pads the month evenly on both sides, from the size its days really
+     * take, so the grid sits in the middle of its card.
+     */
+    _centerMonth() {
+        const calendar = this._dateMenu?._calendar;
+        if (!this._stylesheet || !calendar?.mapped || !calendar.width)
+            return;
+        const node = calendar.get_theme_node();
+        const borders = node.get_border_width(St.Side.LEFT) + node.get_border_width(St.Side.RIGHT);
+        const [, natural] = calendar.get_preferred_width(-1);
+        const content = natural - borders -
+            node.get_padding(St.Side.LEFT) - node.get_padding(St.Side.RIGHT);
+        const side = Math.max(8, Math.floor((calendar.width - borders - content) / 2));
+        if (content <= 0 || side === this._monthSide)
+            return;
+        this._monthSide = side;
+        this._loadStylesheet();
     }
 
     // --- blur behind every card ---
