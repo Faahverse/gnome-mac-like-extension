@@ -34,7 +34,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - Adjustable corner radius and tint opacity.
 - Every other menu (top bar menus, app and right-click menus) takes Control Center's outline, corner radius and shadow, so they all look the same.
 - Follows the system's light or dark style: Control Center, Notification Center, banners and menus turn light or dark with Settings > Appearance, and switch straight away when you change it.
-- In the macOS Control Center layout, its padding (14 pixels by default) and the corner radius, shadow and spacing of its cards and tiles are adjustable.
+- In the macOS Control Center layout, its padding (14 pixels by default) and the corner radius, shadow and spacing of its cards and tiles are adjustable. The shadow is soft and wide under each card, like macOS, and lighter in the light style.
 - The keyboard brightness toggle gets its own keyboard icon (GNOME uses the display brightness icon for it).
 
 **Animations**

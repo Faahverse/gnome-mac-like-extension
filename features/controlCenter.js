@@ -615,9 +615,19 @@ export class ControlCenterFeature extends Feature {
         const scope = '.quick-settings.maclike-cc-mac';
         const items = ['maclike-cc-card', 'maclike-cc-module', 'maclike-cc-wide', 'maclike-cc-tile']
             .map(c => `${scope} .${c}`).join(',\n');
-        const boxShadow = shadow > 0
-            ? `0 ${Math.round(1 + shadow * 4)}px ${Math.round(3 + shadow * 12)}px 0 rgba(0, 0, 0, ${Math.min(1, shadow).toFixed(2)})`
-            : 'none';
+        // A soft, wide shadow sitting a little under each module, like macOS
+        // Sonoma and Sequoia, rather than a tight dark outline. Light panels
+        // need less of it than dark ones to look the same.
+        const softShadow = strength => {
+            if (shadow <= 0)
+                return 'none';
+            const y = Math.round(2 + shadow * 6);
+            const blur = Math.round(10 + shadow * 20);
+            const alpha = Math.min(1, shadow * strength).toFixed(2);
+            return `0 ${y}px ${blur}px -2px rgba(0, 0, 0, ${alpha})`;
+        };
+        const boxShadow = softShadow(0.95);
+        const lightItems = items.split(',\n').map(sel => `.maclike-light ${sel}`).join(',\n');
         const padding = this.settings.get_int('control-center-padding');
         return `
 ${scope} {
@@ -627,6 +637,10 @@ ${scope} {
 ${items} {
   border-radius: ${radius}px !important;
   box-shadow: ${boxShadow} !important;
+}
+
+${lightItems} {
+  box-shadow: ${softShadow(0.6)} !important;
 }
 
 ${scope} .maclike-cc-row,
