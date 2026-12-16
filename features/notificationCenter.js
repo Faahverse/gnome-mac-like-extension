@@ -11,7 +11,6 @@
 // on disable.
 
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -101,16 +100,8 @@ export class NotificationCenterFeature extends Feature {
         this._setUpStacks(messageList);
 
         this._stylesheet = new DynamicStylesheet('notification-center');
-        this._monthSide = 0;
         this._loadStylesheet();
-        // The month is centered in its card once it has its real size, so
-        // its numbers never run past the right edge.
-        this._signals.connect(this._dateMenu.menu, 'open-state-changed', (_m, open) => {
-            if (open)
-                this._centerMonthLater();
-        });
-        if (this._dateMenu.menu.isOpen)
-            this._centerMonthLater();
+        this._fillMonth();
 
         if (this.settings.get_boolean('blur-popups'))
             this._setUpBlur();
@@ -136,9 +127,7 @@ export class NotificationCenterFeature extends Feature {
             view.add_style_class_name('vfade');
         this._fades = null;
 
-        if (this._monthLater)
-            GLib.source_remove(this._monthLater);
-        this._monthLater = 0;
+        this._unfillMonth();
         this._stylesheet?.unload();
         this._stylesheet = null;
 
@@ -513,51 +502,56 @@ export class NotificationCenterFeature extends Feature {
             return '';
         // Narrower than the month would squash it.
         width = Math.max(width, 300);
-        let css = `
+        const css = `
 .${LAYOUT_CLASS} .datemenu-calendar-column {
   width: ${width}px;
 }
 `;
-        if (this._monthSide > 0) {
-            css += `
-.${LAYOUT_CLASS} #calendarArea .calendar {
-  padding-left: ${this._monthSide}px !important;
-  padding-right: ${this._monthSide}px !important;
-}
-`;
-        }
         return css;
     }
 
-    _centerMonthLater() {
-        if (this._monthLater)
-            return;
-        // After the menu has been laid out, so the sizes are real.
-        this._monthLater = GLib.idle_add(GLib.PRIORITY_LOW, () => {
-            this._monthLater = 0;
-            this._centerMonth();
-            return GLib.SOURCE_REMOVE;
-        });
-    }
+    // --- the month fills its card ---
 
     /**
-     * Pads the month evenly on both sides, from the size its days really
-     * take, so the grid sits in the middle of its card.
+     * Spreads the month's seven columns across the whole card, as in the
+     * macOS calendar widget. GNOME rebuilds the days whenever the month
+     * changes, so each new day is set up as it is added.
      */
-    _centerMonth() {
+    _fillMonth() {
         const calendar = this._dateMenu?._calendar;
-        if (!this._stylesheet || !calendar?.mapped || !calendar.width)
+        const layout = calendar?.layout_manager;
+        if (!(layout instanceof Clutter.GridLayout))
             return;
-        const node = calendar.get_theme_node();
-        const borders = node.get_border_width(St.Side.LEFT) + node.get_border_width(St.Side.RIGHT);
-        const [, natural] = calendar.get_preferred_width(-1);
-        const content = natural - borders -
-            node.get_padding(St.Side.LEFT) - node.get_padding(St.Side.RIGHT);
-        const side = Math.max(8, Math.floor((calendar.width - borders - content) / 2));
-        if (content <= 0 || side === this._monthSide)
+        this._filledCalendar = calendar;
+        this._wasHomogeneous = layout.column_homogeneous;
+        layout.column_homogeneous = true;
+        this._filled = new Set();
+        const fill = child => {
+            if (child === calendar._topBox || this._filled.has(child))
+                return;
+            this._filled.add(child);
+            child.x_expand = true;
+            child.x_align = Clutter.ActorAlign.CENTER;
+            child.connectObject('destroy', () => this._filled?.delete(child), this);
+        };
+        calendar.get_children().forEach(fill);
+        this._signals.connect(calendar, 'child-added', (_c, child) => fill(child));
+    }
+
+    _unfillMonth() {
+        const calendar = this._filledCalendar;
+        if (!calendar)
             return;
-        this._monthSide = side;
-        this._loadStylesheet();
+        for (const child of this._filled ?? []) {
+            child.disconnectObject(this);
+            child.x_expand = false;
+            child.x_align = Clutter.ActorAlign.FILL;
+        }
+        this._filled = null;
+        const layout = calendar.layout_manager;
+        if (layout instanceof Clutter.GridLayout)
+            layout.column_homogeneous = this._wasHomogeneous ?? false;
+        this._filledCalendar = null;
     }
 
     // --- blur behind every card ---

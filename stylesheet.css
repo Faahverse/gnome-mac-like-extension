@@ -249,7 +249,7 @@
 
 /* The month. */
 .maclike-nc .calendar {
-  padding: 8px 8px 10px 8px !important;
+  padding: 8px 12px 10px 12px !important;
 }
 
 .maclike-nc .calendar .calendar-today,
