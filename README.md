@@ -22,11 +22,14 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 **Control Center, split like macOS Sonoma**
 - One Control Center button in the top bar opens the full Quick Settings. It can show a single Control Center icon instead of a row of status icons. Icons that warn you (camera, microphone, location, screen sharing) still show next to it.
 - Wi-Fi, Bluetooth, Sound, Battery and the other items can each get their own top bar menu next to it, like macOS menu bar modules. Each menu has the item's switch or slider, GNOME's own list (networks, devices, outputs, power modes) and a link to its page in Settings.
-- A Control Center page in the settings window lists every item. Drag an item, or use the arrows, to change its order in the top bar and in Quick Settings. For each one choose: top bar and Quick Settings, Quick Settings only, top bar only, or don't show. Reset puts everything back.
+- Quick Settings is laid out like Control Center in macOS Big Sur to Sequoia: Wi-Fi, Bluetooth, Airplane Mode and VPN in one card with round icons, the first toggle as a wide tile beside it and the next two as square tiles under that, the other toggles as square tiles in rows of four, and Sound and Display as their own modules with thick sliders. Small tiles open their menu with a right click. GNOME's own layout can be chosen instead.
+- The Control Center page in the settings window shows a copy of Quick Settings as it is laid out. Drag an item onto another to move it there, drag it to Other items (or press its minus) to remove it, and drag it back or press it to add it again. Pressing an item also offers Move earlier, Move later and Remove, for the keyboard.
+- The top bar has its own settings, apart from Quick Settings: switch each item's own top bar menu on or off, and drag or use the arrows to set their order.
 
 **macOS-style panels**
 - Quick Settings becomes a rounded, translucent Control Center with grouped tiles.
 - The calendar popup becomes a Notification Center like macOS Sequoia: no panel behind it, just separate frosted cards floating over the desktop, with notifications on top and the date, calendar and other widgets below. Today is marked in red. The Clear button only shows when there are notifications. The gap between cards is adjustable.
+- The Notification Center can be made wider (300 to 800 pixels). Its widgets can be switched on or off and reordered: Date, Calendar, Events, World Clocks and Weather from GNOME, plus three new ones: a big Clock, Batteries (this computer and connected devices, from UPower) and a System monitor (CPU, memory and free disk space). The new widgets only refresh while the popup is open.
 - Adjustable corner radius and tint opacity.
 
 **Animations**
@@ -98,7 +101,9 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 - Hiding and reordering items in Quick Settings and in the top bar from settings, turning the split off and on, and getting GNOME's own order and icons back when disabled.
 - The Notification Center cards, each with its own blur, checked with screenshots.
 - The Clear button hides when the last notification is cleared and comes back when a new one arrives.
-- The Control Center page in the settings window, checked with a screenshot.
+- The macOS Control Center layout: each item gets the right place, opening a toggle's menu pushes the tiles under it down, and switching to GNOME's layout or disabling puts GNOME's layout and column widths back, checked with screenshots.
+- The Control Center page in the settings window with the macOS and GNOME copies, Other items, the Top bar group and the Notification Center widget list, checked with screenshots. Moving, removing and adding items back through the editor's own code, and switching a top bar item on, change the settings as expected.
+- Notification Center width, widget order, hidden widgets and the Clock, Batteries and System widgets, checked with screenshots, and GNOME's widgets go back where they were when disabled.
 - Installs from the zip with `gnome-extensions install`, and enables with no errors.
 - Static and dynamic blur on the top bar and Ubuntu Dock, lined up with the wallpaper, checked with screenshots.
 - Overview, Quick Settings, calendar and banner blur, with rounded corners, checked with screenshots.
@@ -114,8 +119,9 @@ Not tested:
 - This version on GNOME 46 to 49. The blur code uses only APIs that exist in 46, 50 and 51, so they should work, but they haven't been run.
 - Dash to Dock itself (Ubuntu Dock is built from the same code), app folders, switchers and volume pop-ups were not checked on screen.
 - A real GPU, multiple monitors, HiDPI scaling and the light theme.
-- Toggling every control in the settings window by hand, including dragging items in the Control Center list.
-- Real Wi-Fi, Bluetooth, audio and battery hardware. The test machine has none, so those items were switched on by hand to check their menus.
+- Dragging with a real mouse in the settings window. The code behind each drop was run directly, but no drag was done by hand.
+- Right-clicking a small tile to open its menu.
+- Real Wi-Fi, Bluetooth, audio, battery and power profile hardware. The test machine has none, so those items were switched on by hand. That is why the Wi-Fi row and the Power Mode tile show no icon or name in the test screenshots, and the Batteries widget shows "No batteries found".
 
 ## Known limits
 

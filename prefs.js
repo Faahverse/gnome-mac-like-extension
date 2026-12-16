@@ -2,21 +2,27 @@
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
-import GObject from 'gi://GObject';
-import Gdk from 'gi://Gdk';
-import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {CC_ITEMS, completeOrder} from './lib/ccItems.js';
+import {CC_ITEMS, NC_WIDGETS, completeOrder, completeWidgetOrder, itemInfo} from './lib/ccItems.js';
+import {QuickSettingsEditor, addPreviewCss, orderedSwitchList} from './prefs/editors.js';
 
 export default class MacLikeShellPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         // Keep the settings object alive as long as the window is open.
         window._settings = settings;
-        window.set_default_size(640, 720);
+        window.set_default_size(640, 760);
+
+        // The look of the copy of Quick Settings, for as long as the window
+        // is open.
+        const removeCss = addPreviewCss();
+        window.connect('close-request', () => {
+            removeCss();
+            return false;
+        });
 
         window.add(this._lookPage(settings));
         window.add(this._controlCenterPage(settings));
@@ -63,7 +69,41 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             _('Notifications and widgets as separate frosted cards, like macOS Sequoia')));
         center.add(spinRow(settings, 'notification-center-spacing',
             _('Gap between cards'), _('In pixels, between notifications and widgets'), 0, 32, 1, 0));
+        center.add(spinRow(settings, 'notification-center-width',
+            _('Width'), _('In pixels, 300 or more. 0 keeps GNOME\'s width.'), 0, 800, 10, 0));
         page.add(center);
+
+        const widgets = new Adw.PreferencesGroup({
+            title: _('Notification Center widgets'),
+            description: _('Shown under the notifications. Drag to reorder.'),
+        });
+        const resetWidgets = new Gtk.Button({
+            label: _('Reset'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        resetWidgets.connect('clicked', () => {
+            settings.reset('notification-center-widget-order');
+            settings.reset('notification-center-hidden-widgets');
+        });
+        widgets.set_header_suffix(resetWidgets);
+        widgets.add(orderedSwitchList({
+            settings,
+            keys: ['notification-center-widget-order', 'notification-center-hidden-widgets'],
+            info: id => NC_WIDGETS.find(w => w.id === id),
+            read: () => {
+                const order = completeWidgetOrder(settings.get_strv('notification-center-widget-order'));
+                const hidden = settings.get_strv('notification-center-hidden-widgets');
+                return {order, on: new Set(order.filter(id => !hidden.includes(id)))};
+            },
+            write: (order, on) => {
+                settings.set_strv('notification-center-widget-order', order);
+                settings.set_strv('notification-center-hidden-widgets', order.filter(id => !on.has(id)));
+            },
+            gettext: _,
+        }));
+        settings.bind('notification-center-layout', widgets, 'sensitive', Gio.SettingsBindFlags.GET);
+        page.add(widgets);
 
         const notifications = new Adw.PreferencesGroup({title: _('Notification banners')});
         notifications.add(switchRow(settings, 'macos-notifications',
@@ -80,23 +120,22 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             icon_name: 'view-grid-symbolic',
         });
 
+        // Quick Settings itself.
         const general = new Adw.PreferencesGroup({
-            title: _('Control Center'),
-            description: _('Like macOS Sonoma: one Control Center button, with the items you use most as their own menus in the top bar.'),
+            title: _('Quick Settings'),
+            description: _('The menu that opens from the Control Center icon.'),
         });
-        general.add(switchRow(settings, 'control-center-split',
-            _('Top bar menus and editing'),
-            _('Give items their own top bar menu, and reorder or remove items in Quick Settings')));
-        const single = switchRow(settings, 'control-center-single-icon',
+        general.add(comboRow(settings, 'control-center-layout', _('Layout'),
+            _('macOS lays items out like Control Center in Big Sur to Sequoia'),
+            [['macos', _('macOS')], ['gnome', _('GNOME')]]));
+        general.add(switchRow(settings, 'control-center-single-icon',
             _('One Control Center icon'),
-            _('Instead of a row of status icons. Camera, microphone, location and screen sharing icons stay.'));
-        general.add(single);
-        settings.bind('control-center-split', single, 'sensitive', Gio.SettingsBindFlags.GET);
+            _('Instead of a row of status icons. Camera, microphone, location and screen sharing icons stay.')));
         page.add(general);
 
-        const group = new Adw.PreferencesGroup({
-            title: _('Items'),
-            description: _('Drag an item to change its place in the top bar and in Quick Settings, and choose where it shows.'),
+        const layout = new Adw.PreferencesGroup({
+            title: _('Quick Settings items'),
+            description: _('Drag an item to move it. Drag it to Other items, or press its minus, to remove it. Items this computer doesn\'t have are left out of the real menu.'),
         });
         const reset = new Gtk.Button({
             label: _('Reset'),
@@ -104,42 +143,49 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             css_classes: ['flat'],
         });
         reset.connect('clicked', () => {
-            for (const key of ['control-center-order', 'control-center-top-bar', 'control-center-hidden'])
-                settings.reset(key);
+            settings.reset('control-center-order');
+            settings.reset('control-center-hidden');
         });
-        group.set_header_suffix(reset);
+        layout.set_header_suffix(reset);
+        layout.add(new QuickSettingsEditor(settings, _).widget);
+        page.add(layout);
 
-        const list = new Gtk.ListBox({
-            selection_mode: Gtk.SelectionMode.NONE,
-            css_classes: ['boxed-list'],
+        // The top bar, set apart from Quick Settings.
+        const topBar = new Adw.PreferencesGroup({
+            title: _('Top bar'),
+            description: _('Like macOS menu bar modules: items with their own menu next to the Control Center icon. They stay in Quick Settings too.'),
         });
-        group.add(list);
-        settings.bind('control-center-split', group, 'sensitive', Gio.SettingsBindFlags.GET);
-        page.add(group);
+        const resetTop = new Gtk.Button({
+            label: _('Reset'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        resetTop.connect('clicked', () => settings.reset('control-center-top-bar'));
+        topBar.set_header_suffix(resetTop);
+        topBar.add(switchRow(settings, 'control-center-split',
+            _('Separate top bar menus'),
+            _('Show the items switched on below in the top bar')));
+        page.add(topBar);
 
-        // Rebuilt after the change that caused it has finished, since the
-        // change may come from a control inside the list.
-        let fillId = 0;
-        const fill = () => {
-            fillId = 0;
-            list.remove_all();
-            const order = completeOrder(settings.get_strv('control-center-order'));
-            order.forEach((id, index) =>
-                list.append(itemRow(settings, CC_ITEMS.find(i => i.id === id), index, order)));
-        };
-        const ids = ['control-center-order', 'control-center-top-bar', 'control-center-hidden']
-            .map(key => settings.connect(`changed::${key}`, () => {
-                fillId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-                    fill();
-                    return GLib.SOURCE_REMOVE;
-                });
-            }));
-        page.connect('destroy', () => {
-            ids.forEach(id => settings.disconnect(id));
-            if (fillId)
-                GLib.source_remove(fillId);
-        });
-        fill();
+        const topItems = new Adw.PreferencesGroup();
+        topItems.add(orderedSwitchList({
+            settings,
+            keys: ['control-center-top-bar', 'control-center-order'],
+            info: itemInfo,
+            read: () => {
+                const known = CC_ITEMS.filter(i => i.topBar).map(i => i.id);
+                const on = settings.get_strv('control-center-top-bar').filter(id => known.includes(id));
+                const rest = completeOrder(settings.get_strv('control-center-order'))
+                    .filter(id => known.includes(id) && !on.includes(id));
+                return {order: [...new Set(on), ...rest], on: new Set(on)};
+            },
+            write: (order, on) =>
+                settings.set_strv('control-center-top-bar', order.filter(id => on.has(id))),
+            gettext: _,
+            onFirst: true,
+        }));
+        settings.bind('control-center-split', topItems, 'sensitive', Gio.SettingsBindFlags.GET);
+        page.add(topItems);
 
         return page;
     }
@@ -278,98 +324,6 @@ function comboRow(settings, key, title, subtitle, options) {
     });
     const changedId = settings.connect(`changed::${key}`, sync);
     row.connect('destroy', () => settings.disconnect(changedId));
-
-    return row;
-}
-
-// --- Control Center items ---------------------------------------------------
-
-const PLACES = [
-    // [in top bar, in Quick Settings, label]
-    [true, true, 'Top bar and Quick Settings'],
-    [false, true, 'Quick Settings only'],
-    [true, false, 'Top bar only'],
-    [false, false, "Don't show"],
-];
-
-function moveItem(settings, order, id, toIndex) {
-    const next = order.filter(i => i !== id);
-    next.splice(Math.max(0, Math.min(toIndex, next.length)), 0, id);
-    settings.set_strv('control-center-order', next);
-}
-
-function itemRow(settings, info, index, order) {
-    const topBar = settings.get_strv('control-center-top-bar');
-    const hidden = settings.get_strv('control-center-hidden');
-    const inTop = topBar.includes(info.id);
-    const inCc = !hidden.includes(info.id);
-
-    const row = new Adw.ActionRow({title: _(info.title)});
-    row.add_prefix(new Gtk.Image({icon_name: 'list-drag-handle-symbolic', css_classes: ['dim-label']}));
-    row.add_prefix(new Gtk.Image({icon_name: info.icon}));
-
-    // Where it shows, like the menus in macOS's Control Center settings.
-    const places = info.hideable ? PLACES : PLACES.filter(p => p[1]);
-    const dropDown = Gtk.DropDown.new_from_strings(places.map(p => _(p[2])));
-    dropDown.valign = Gtk.Align.CENTER;
-    dropDown.selected = Math.max(0, places.findIndex(p => p[0] === inTop && p[1] === inCc));
-    dropDown.connect('notify::selected', () => {
-        const [top, cc] = places[dropDown.selected];
-        const topList = settings.get_strv('control-center-top-bar').filter(i => i !== info.id);
-        const hiddenList = settings.get_strv('control-center-hidden').filter(i => i !== info.id);
-        if (top)
-            topList.push(info.id);
-        if (!cc)
-            hiddenList.push(info.id);
-        settings.set_strv('control-center-top-bar', topList);
-        settings.set_strv('control-center-hidden', hiddenList);
-    });
-    row.add_suffix(dropDown);
-
-    // Buttons as well as dragging, for the keyboard.
-    const up = new Gtk.Button({
-        icon_name: 'go-up-symbolic',
-        valign: Gtk.Align.CENTER,
-        css_classes: ['flat'],
-        tooltip_text: _('Move up'),
-        sensitive: index > 0,
-    });
-    up.connect('clicked', () => moveItem(settings, order, info.id, index - 1));
-    const down = new Gtk.Button({
-        icon_name: 'go-down-symbolic',
-        valign: Gtk.Align.CENTER,
-        css_classes: ['flat'],
-        tooltip_text: _('Move down'),
-        sensitive: index < order.length - 1,
-    });
-    down.connect('clicked', () => moveItem(settings, order, info.id, index + 1));
-    row.add_suffix(up);
-    row.add_suffix(down);
-
-    // Drag and drop.
-    const drag = new Gtk.DragSource({actions: Gdk.DragAction.MOVE});
-    drag.connect('prepare', () => {
-        const value = new GObject.Value();
-        value.init(GObject.TYPE_STRING);
-        value.set_string(info.id);
-        return Gdk.ContentProvider.new_for_value(value);
-    });
-    drag.connect('drag-begin', (_source, gdkDrag) => {
-        const icon = Gtk.DragIcon.get_for_drag(gdkDrag);
-        icon.set_child(new Gtk.Label({label: _(info.title), margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 6}));
-    });
-    row.add_controller(drag);
-
-    const drop = Gtk.DropTarget.new(GObject.TYPE_STRING, Gdk.DragAction.MOVE);
-    drop.connect('drop', (_target, value) => {
-        const id = typeof value === 'string' ? value : value?.get_string?.();
-        if (!id || id === info.id)
-            return false;
-        // Dropping on an item puts the dragged one in its place.
-        moveItem(settings, order, id, index);
-        return true;
-    });
-    row.add_controller(drop);
 
     return row;
 }

@@ -24,7 +24,12 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
+import {
+    QuickMenuToggle, QuickSlider, QuickToggle,
+} from 'resource:///org/gnome/shell/ui/quickSettings.js';
+
 import {CC_ITEMS, completeOrder} from '../lib/ccItems.js';
+import {MacControlCenterLayout, Role} from '../lib/macCcLayout.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
 
@@ -38,6 +43,10 @@ const KEEP_INDICATORS = [
     // GNOME inserts other extensions' icons next to this one, so it stays.
     '_brightness',
 ];
+
+const CONNECTIVITY_IDS = CC_ITEMS.filter(i => i.kind === 'connectivity').map(i => i.id);
+const SLIDER_TITLES = Object.fromEntries(
+    CC_ITEMS.filter(i => i.kind === 'slider').map(i => [i.id, i.title]));
 
 const NETWORK_TOGGLES = {
     wifi: ['_wirelessToggle', 'NMWirelessToggle'],
@@ -316,6 +325,7 @@ export class ControlCenterFeature extends Feature {
     static keys = [
         'control-center-split', 'control-center-single-icon',
         'control-center-order', 'control-center-top-bar', 'control-center-hidden',
+        'control-center-layout',
     ];
 
     constructor(settings) {
@@ -323,7 +333,7 @@ export class ControlCenterFeature extends Feature {
     }
 
     shouldEnable() {
-        return this.settings.get_boolean('control-center-split');
+        return true;
     }
 
     enable() {
@@ -368,25 +378,30 @@ export class ControlCenterFeature extends Feature {
             button.destroy();
         this._buttons = null;
 
+        this._removeMacLayout();
         this._restoreGrid();
         this._restoreIndicators();
         this._qs = null;
     }
 
     _setUp() {
-        const order = completeOrder(this.settings.get_strv('control-center-order'));
-        const topBar = this.settings.get_strv('control-center-top-bar');
-        this._order = order;
+        this._order = completeOrder(this.settings.get_strv('control-center-order'));
 
         if (this.settings.get_boolean('control-center-single-icon'))
             this._useSingleIcon();
+        if (this.settings.get_string('control-center-layout') === 'macos')
+            this._applyMacLayout();
         this._arrangeGrid();
         // Items added later (network devices, other extensions) get the same
         // order and hiding.
         this._signals.connect(this._qs.menu._grid, 'child-added', () => this._queueArrange());
 
-        for (const id of order.filter(i => topBar.includes(i)))
-            this._addModule(id);
+        // The top bar has its own list and order, left to right.
+        if (this.settings.get_boolean('control-center-split')) {
+            const topBar = this.settings.get_strv('control-center-top-bar');
+            for (const id of [...new Set(topBar)])
+                this._addModule(id);
+        }
     }
 
     // --- top bar menus ---
@@ -469,7 +484,8 @@ export class ControlCenterFeature extends Feature {
         this._applying = true;
         try {
             if (!this._originalOrder)
-                this._originalOrder = grid.get_children();
+                this._originalOrder = grid.get_children()
+                    .filter(c => !this._decorations?.includes(c));
 
             for (const id of hidden) {
                 const info = CC_ITEMS.find(i => i.id === id);
@@ -487,9 +503,260 @@ export class ControlCenterFeature extends Feature {
                     rank.set(item, i);
             });
             this._sortWithin(grid, [...rank.keys()], (a, b) => rank.get(a) - rank.get(b));
+            if (this._macLayout)
+                this._assignRoles();
         } finally {
             this._applying = false;
         }
+    }
+
+    // --- the macOS layout ---
+
+    _applyMacLayout() {
+        const grid = this._qs.menu._grid;
+        const gnomeLayout = grid.layout_manager;
+        const overlay = gnomeLayout?._overlay;
+        if (!overlay)
+            return;
+
+        this._gnomeLayout = gnomeLayout;
+        // Changing the layout drops GNOME's column spans, so keep them to put
+        // back later.
+        this._spans = new Map();
+        for (const child of grid) {
+            if (child !== overlay)
+                this._spans.set(child, gnomeLayout.get_child_meta(grid, child)?.columnSpan ?? 1);
+        }
+
+        this._macLayout = new MacControlCenterLayout(overlay,
+            10, 10);
+        grid.layout_manager = this._macLayout;
+        for (const [child, span] of this._spans)
+            this._macLayout.child_set_property(grid, child, 'column-span', span);
+
+        this._qs.menu.box.add_style_class_name('maclike-cc-mac');
+        this._decorations = [];
+        this._tweaks = [];
+        this._styled = new Map();
+        this._watchedItems = new Set();
+
+        this._card = new St.Widget({style_class: 'maclike-cc-card'});
+        this._addDecoration(this._card, Role.CARD, null);
+    }
+
+    _addDecoration(actor, role, owner) {
+        const grid = this._qs.menu._grid;
+        const wasApplying = this._applying;
+        this._applying = true;
+        // Behind the items, after GNOME's menu stand-in.
+        grid.insert_child_at_index(actor, 1);
+        this._applying = wasApplying;
+        this._macLayout.roles.set(actor, role);
+        if (owner)
+            this._macLayout.owners.set(actor, owner);
+        this._decorations.push(actor);
+    }
+
+    _spanOf(child) {
+        const grid = this._qs.menu._grid;
+        return grid.layout_manager.get_child_meta(grid, child)?.columnSpan ?? 1;
+    }
+
+    _assignRoles() {
+        const grid = this._qs.menu._grid;
+        const layout = this._macLayout;
+        const decorations = new Set(this._decorations);
+        const connectivity = new Set([
+            ...CONNECTIVITY_IDS.map(id => findItem(this._qs, id)),
+            ...this._qs._network?.quickSettingsItems ?? [],
+        ].filter(Boolean));
+        const sliderIds = new Map(Object.keys(SLIDER_TITLES)
+            .map(id => [findItem(this._qs, id), id]).filter(([item]) => item));
+
+        const toggles = [];
+        for (const child of grid) {
+            if (child === layout._overlay || decorations.has(child))
+                continue;
+            this._watchItem(child);
+            let role;
+            if (connectivity.has(child)) {
+                role = Role.CONNECTIVITY;
+            } else if (child instanceof QuickSlider) {
+                role = Role.SLIDER;
+                this._decorateSlider(child, sliderIds.get(child));
+            } else if (this._spanOf(child) >= 2) {
+                role = Role.FULL;
+            } else if (child instanceof QuickToggle || child instanceof QuickMenuToggle) {
+                role = Role.TILE;
+                if (child.visible)
+                    toggles.push(child);
+            } else {
+                role = Role.FULL;
+            }
+            layout.roles.set(child, role);
+        }
+
+        // Beside the connectivity card: one wide tile and two small ones.
+        const hasCard = [...connectivity].some(c => c.visible && c.get_parent() === grid);
+        if (hasCard) {
+            toggles.slice(0, 1).forEach(t => layout.roles.set(t, Role.WIDE));
+            toggles.slice(1, 3).forEach(t => layout.roles.set(t, Role.SIDE));
+        }
+
+        for (const [child, role] of layout.roles) {
+            if (!decorations.has(child))
+                this._styleItem(child, role);
+        }
+        layout.layout_changed();
+    }
+
+    _watchItem(item) {
+        if (this._watchedItems.has(item))
+            return;
+        this._watchedItems.add(item);
+        // Which toggle is the wide one depends on which are showing.
+        this._signals.connect(item, 'notify::visible', () => this._queueArrange());
+        this._signals.connect(item, 'destroy', () => {
+            this._watchedItems?.delete(item);
+            this._macLayout?.roles.delete(item);
+            this._styled?.delete(item);
+        });
+    }
+
+    _decorateSlider(slider, id) {
+        if (this._decorations.some(d => this._macLayout.owners.get(d) === slider))
+            return;
+        const bg = new St.Widget({style_class: 'maclike-cc-module'});
+        const title = new St.Label({
+            style_class: 'maclike-cc-module-title',
+            text: SLIDER_TITLES[id] ?? '',
+            visible: !!SLIDER_TITLES[id],
+        });
+        this._addDecoration(bg, Role.SLIDER_CARD, slider);
+        this._addDecoration(title, Role.SLIDER_TITLE, slider);
+        slider.bind_property('visible', bg, 'visible', GObject.BindingFlags.SYNC_CREATE);
+        if (SLIDER_TITLES[id])
+            slider.bind_property('visible', title, 'visible', GObject.BindingFlags.SYNC_CREATE);
+    }
+
+    // Style classes for each part, and the small tiles laid out with the
+    // icon above the name, like macOS modules.
+    _styleItem(item, role) {
+        const classes = {
+            [Role.CONNECTIVITY]: 'maclike-cc-row',
+            [Role.WIDE]: 'maclike-cc-wide',
+            [Role.SIDE]: 'maclike-cc-tile',
+            [Role.TILE]: 'maclike-cc-tile',
+            [Role.SLIDER]: 'maclike-cc-slider',
+        };
+        const wanted = classes[role] ?? null;
+        const current = this._styled.get(item);
+        if (current?.className === wanted)
+            return;
+        if (current) {
+            item.remove_style_class_name(current.className);
+            current.undo.forEach(f => f());
+        }
+        if (!wanted) {
+            this._styled.delete(item);
+            return;
+        }
+        item.add_style_class_name(wanted);
+        const undo = wanted === 'maclike-cc-tile' ? this._makeSquare(item) : [];
+        this._styled.set(item, {className: wanted, undo});
+    }
+
+    _makeSquare(item) {
+        const undo = [];
+        const set = (obj, prop, value) => {
+            if (!obj || !(prop in obj))
+                return;
+            const old = obj[prop];
+            obj[prop] = value;
+            undo.push(() => {
+                obj[prop] = old;
+            });
+        };
+        // A toggle with a menu holds a plain toggle, a separator and the
+        // arrow; the arrow goes, and a right click opens the menu instead.
+        const toggle = item instanceof QuickMenuToggle ? item._box?.get_first_child() : item;
+        if (item instanceof QuickMenuToggle && item._menuButton) {
+            const button = item._menuButton;
+            const separator = button.get_previous_sibling?.();
+            for (const a of [button, separator].filter(Boolean)) {
+                const width = a.width;
+                a.set_width(0);
+                set(a, 'opacity', 0);
+                undo.push(() => a.set_width(-1));
+                void width;
+            }
+        }
+        const box = toggle?._box;
+        if (box) {
+            if (box.orientation !== undefined)
+                set(box, 'orientation', Clutter.Orientation.VERTICAL);
+            else
+                set(box, 'vertical', true);
+            set(box, 'y_align', Clutter.ActorAlign.CENTER);
+            set(toggle._icon, 'x_align', Clutter.ActorAlign.CENTER);
+            const titleBox = toggle._title?.get_parent();
+            set(titleBox, 'x_align', Clutter.ActorAlign.CENTER);
+            set(toggle._title, 'x_align', Clutter.ActorAlign.CENTER);
+            const text = toggle._title?.clutter_text;
+            if (text) {
+                set(text, 'line_wrap', true);
+                set(text, 'ellipsize', 0);
+                set(text, 'line_alignment', 1); // Pango.Alignment.CENTER
+            }
+            if (toggle._subtitle) {
+                toggle._subtitle.set_height(0);
+                set(toggle._subtitle, 'opacity', 0);
+                undo.push(() => toggle._subtitle.set_height(-1));
+            }
+        }
+        const id = item.connect('button-press-event', (_a, event) => {
+            if (event.get_button() !== Clutter.BUTTON_SECONDARY ||
+                !item.menu || item.menuEnabled === false)
+                return Clutter.EVENT_PROPAGATE;
+            item.menu.open();
+            return Clutter.EVENT_STOP;
+        });
+        undo.push(() => item.disconnect(id));
+        return undo.reverse();
+    }
+
+    _removeMacLayout() {
+        if (!this._macLayout)
+            return;
+        const grid = this._qs?.menu?._grid;
+        for (const {className, undo} of this._styled?.values() ?? []) {
+            undo.forEach(f => f());
+            void className;
+        }
+        for (const [item, {className}] of this._styled ?? [])
+            item.remove_style_class_name(className);
+        this._styled = null;
+
+        for (const actor of this._decorations ?? [])
+            actor.destroy();
+        this._decorations = null;
+        this._card = null;
+        this._watchedItems = null;
+
+        if (grid && this._gnomeLayout) {
+            const spans = new Map();
+            for (const child of grid) {
+                if (child !== this._gnomeLayout._overlay)
+                    spans.set(child, this._spans.get(child) ?? this._spanOf(child));
+            }
+            grid.layout_manager = this._gnomeLayout;
+            for (const [child, span] of spans)
+                this._gnomeLayout.child_set_property(grid, child, 'column-span', span);
+        }
+        this._qs?.menu?.box.remove_style_class_name('maclike-cc-mac');
+        this._gnomeLayout = null;
+        this._macLayout = null;
+        this._spans = null;
     }
 
     // Reorders `members` among the places they already take in `grid`,

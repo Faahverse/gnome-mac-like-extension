@@ -209,8 +209,8 @@
     <!-- Control Center (Quick Settings split like macOS) -->
     <key name="control-center-split" type="b">
       <default>true</default>
-      <summary>Control Center top bar menus</summary>
-      <description>Lets Quick Settings items have their own top bar menus, and lets Quick Settings items be reordered and removed.</description>
+      <summary>Separate top bar menus</summary>
+      <description>Shows the items listed in control-center-top-bar as their own top bar menus.</description>
     </key>
     <key name="control-center-single-icon" type="b">
       <default>true</default>
@@ -231,6 +231,31 @@
       <default>[]</default>
       <summary>Items removed from Quick Settings</summary>
       <description>Ids of the items not shown inside Quick Settings.</description>
+    </key>
+    <key name="control-center-layout" type="s">
+      <choices>
+        <choice value="macos"/>
+        <choice value="gnome"/>
+      </choices>
+      <default>'macos'</default>
+      <summary>Quick Settings layout</summary>
+      <description>macos arranges Quick Settings like Control Center in macOS Big Sur to Sequoia; gnome keeps GNOME's grid.</description>
+    </key>
+    <key name="notification-center-width" type="i">
+      <range min="0" max="800"/>
+      <default>0</default>
+      <summary>Notification Center width</summary>
+      <description>Width of the Notification Center in pixels. 0 keeps GNOME's width.</description>
+    </key>
+    <key name="notification-center-widget-order" type="as">
+      <default>['date', 'calendar', 'events', 'world-clocks', 'weather', 'clock', 'battery', 'system']</default>
+      <summary>Notification Center widget order</summary>
+      <description>Order of the widgets under the notifications.</description>
+    </key>
+    <key name="notification-center-hidden-widgets" type="as">
+      <default>['clock', 'battery', 'system']</default>
+      <summary>Hidden Notification Center widgets</summary>
+      <description>Widgets not shown in the Notification Center.</description>
     </key>
   </schema>
 </schemalist>

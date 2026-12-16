@@ -16,6 +16,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MacBlurEffect, trackPaintedViews, untrackPaintedViews} from '../lib/blurEffect.js';
+import {completeWidgetOrder} from '../lib/ccItems.js';
+import {createWidget} from '../lib/ncWidgets.js';
 import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
@@ -49,6 +51,8 @@ function* descendants(actor) {
 export class NotificationCenterFeature extends Feature {
     static keys = [
         'notification-center-layout', 'notification-center-spacing',
+        'notification-center-width', 'notification-center-widget-order',
+        'notification-center-hidden-widgets',
         'blur-popups', 'popup-sigma', 'popup-brightness',
     ];
 
@@ -91,9 +95,12 @@ export class NotificationCenterFeature extends Feature {
         }
 
         this._setUpControls(messageList);
+        this._setUpWidgets();
 
         this._stylesheet = new DynamicStylesheet('notification-center');
-        this._stylesheet.load(this._gapCss(this.settings.get_int('notification-center-spacing')));
+        this._stylesheet.load(
+            this._gapCss(this.settings.get_int('notification-center-spacing')) +
+            this._widthCss(this.settings.get_int('notification-center-width')));
 
         if (this.settings.get_boolean('blur-popups'))
             this._setUpBlur();
@@ -121,6 +128,8 @@ export class NotificationCenterFeature extends Feature {
 
         this._stylesheet?.unload();
         this._stylesheet = null;
+
+        this._removeWidgets();
 
         if (this._controls) {
             this._controls.visible = true;
@@ -185,6 +194,122 @@ export class NotificationCenterFeature extends Feature {
         sync();
     }
 
+    // --- widgets ---
+
+    // Puts GNOME's widgets in the order from the settings, adds ours, and
+    // moves hidden ones out of sight. The date and month stay at the top of
+    // the column when they come first; everything after them goes in the
+    // scrolling box GNOME uses for events, clocks and weather, so a tall
+    // column still fits on screen.
+    _setUpWidgets() {
+        const dateMenu = this._dateMenu;
+        const column = dateMenu._date?.get_parent();
+        const scroll = dateMenu._displaysSection;
+        const box = scroll?.get_child?.() ?? scroll?.child;
+        const gnome = {
+            date: dateMenu._date,
+            calendar: dateMenu._calendar,
+            events: dateMenu._eventsItem,
+            'world-clocks': dateMenu._clocksItem,
+            weather: dateMenu._weatherItem,
+        };
+        if (!column || !box || Object.values(gnome).some(a => !a))
+            return;
+
+        // Where each was, to put it back.
+        this._homes = Object.values(gnome).map(actor => {
+            const parent = actor.get_parent();
+            return {actor, parent, index: parent.get_children().indexOf(actor)};
+        });
+        this._column = column;
+
+        const hidden = this.settings.get_strv('notification-center-hidden-widgets');
+        const order = completeWidgetOrder(this.settings.get_strv('notification-center-widget-order'));
+
+        this._stash = new St.Widget({visible: false});
+        column.add_child(this._stash);
+
+        this._ownWidgets = [];
+        let top = true;
+        let topIndex = 0;
+        for (const id of order) {
+            let actor = gnome[id];
+            if (!actor) {
+                if (hidden.includes(id))
+                    continue;
+                const widget = createWidget(id);
+                if (!widget)
+                    continue;
+                this._ownWidgets.push(widget);
+                actor = widget.actor;
+            }
+            actor.get_parent()?.remove_child(actor);
+            if (hidden.includes(id)) {
+                this._stash.add_child(actor);
+                continue;
+            }
+            if (top && (id === 'date' || id === 'calendar')) {
+                column.insert_child_at_index(actor, topIndex++);
+            } else {
+                top = false;
+                box.add_child(actor);
+            }
+        }
+
+        this._signals.connect(dateMenu.menu, 'open-state-changed', (_m, open) => {
+            for (const widget of this._ownWidgets ?? []) {
+                if (open)
+                    widget.start();
+                else
+                    widget.stop();
+            }
+        });
+        if (dateMenu.menu.isOpen)
+            this._ownWidgets.forEach(w => w.start());
+    }
+
+    _removeWidgets() {
+        // GNOME's widgets back where they were, in their old order.
+        for (const {actor, parent, index} of [...this._homes ?? []].sort((a, b) => a.index - b.index)) {
+            actor.get_parent()?.remove_child(actor);
+            parent.insert_child_at_index(actor, index);
+        }
+        this._homes = null;
+
+        for (const widget of this._ownWidgets ?? [])
+            widget.destroy();
+        this._ownWidgets = null;
+
+        this._stash?.destroy();
+        this._stash = null;
+        this._column = null;
+    }
+
+    _widthCss(width) {
+        if (!width)
+            return '';
+        // Narrower than the month would squash it.
+        width = Math.max(width, 300);
+        let css = `
+.${LAYOUT_CLASS} .datemenu-calendar-column {
+  width: ${width}px;
+}
+`;
+        // The month keeps its size, so it is centered in its wider card
+        // (8px is its own padding in stylesheet.css).
+        const [, natural] = this._dateMenu?._calendar?.get_preferred_width(-1) ?? [0, 0];
+        const side = Math.floor((width - natural) / 2) + 8;
+        if (natural > 0 && side > 8) {
+            css += `
+.${LAYOUT_CLASS} #calendarArea .calendar {
+  padding-left: ${side}px !important;
+  padding-right: ${side}px !important;
+}
+`;
+        }
+        return css;
+    }
+
     // --- blur behind every card ---
 
     _setUpBlur() {
@@ -208,6 +333,7 @@ export class NotificationCenterFeature extends Feature {
         for (const card of [
             dateMenu._date, dateMenu._calendar, dateMenu._eventsItem,
             dateMenu._clocksItem, dateMenu._weatherItem,
+            ...(this._ownWidgets ?? []).map(w => w.actor),
         ])
             this._addBlur(card);
 

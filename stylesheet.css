@@ -215,6 +215,7 @@
 .maclike-nc .events-button,
 .maclike-nc .world-clocks-button,
 .maclike-nc .weather-button,
+.maclike-nc .maclike-nc-widget,
 .maclike-nc .message-list-controls {
   background-color: rgba(44, 44, 48, 0.55) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
@@ -379,4 +380,234 @@
 
 .maclike-module-list .quick-toggle-menu .header {
   padding: 4px 12px 6px 12px;
+}
+
+/* ---- Quick Settings laid out like Control Center in macOS Big Sur to
+        Sequoia (see lib/macCcLayout.js) ------------------------------------ */
+
+.maclike-cc-mac.quick-settings {
+  padding: 10px;
+  border-radius: 18px;
+}
+
+/* Modules: the connectivity card, tiles and slider modules. */
+.maclike-cc-mac .maclike-cc-card,
+.maclike-cc-mac .maclike-cc-module,
+.maclike-cc-mac .maclike-cc-wide,
+.maclike-cc-mac .maclike-cc-tile {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.18);
+  color: #ffffff;
+}
+
+.maclike-cc-mac .maclike-cc-wide:hover,
+.maclike-cc-mac .maclike-cc-tile:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.maclike-cc-mac .maclike-cc-wide:focus,
+.maclike-cc-mac .maclike-cc-tile:focus {
+  border-color: rgba(10, 132, 255, 0.9);
+}
+
+/* Inside a module nothing has a fill of its own: no pills, no accent
+   background when on. The round icon shows the state instead. */
+.maclike-cc-mac .maclike-cc-row,
+.maclike-cc-mac .maclike-cc-row .quick-toggle,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle,
+.maclike-cc-mac .maclike-cc-tile .quick-toggle,
+.maclike-cc-mac .maclike-cc-row .quick-toggle-menu-button,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-menu-button,
+.maclike-cc-mac .maclike-cc-row .quick-toggle-arrow,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-arrow,
+.maclike-cc-mac .maclike-cc-row .quick-toggle-separator,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-separator,
+.maclike-cc-mac .maclike-cc-tile .quick-toggle-separator {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-width: 0;
+  color: #ffffff !important;
+}
+
+.maclike-cc-mac .maclike-cc-row,
+.maclike-cc-mac .maclike-cc-row .quick-toggle {
+  min-height: 0;
+  border-radius: 8px !important;
+}
+
+.maclike-cc-mac .maclike-cc-row:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.maclike-cc-mac .maclike-cc-row .quick-toggle > StBoxLayout,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle > StBoxLayout,
+.maclike-cc-mac .maclike-cc-wide.quick-toggle > StBoxLayout,
+.maclike-cc-mac .maclike-cc-row.quick-toggle > StBoxLayout {
+  padding: 4px 6px;
+  spacing: 8px;
+}
+
+.maclike-cc-mac .maclike-cc-wide {
+  min-height: 0;
+}
+
+/* The round icons. */
+.maclike-cc-mac .maclike-cc-row .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-tile .quick-toggle-icon {
+  icon-size: 16px;
+  padding: 7px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.maclike-cc-mac .quick-toggle:checked .quick-toggle-icon,
+.maclike-cc-mac .quick-toggle-has-menu:checked .quick-toggle-icon,
+.maclike-cc-mac .quick-menu-toggle:checked .quick-toggle-icon {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+
+.maclike-cc-mac .maclike-cc-row .quick-toggle-title,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-title {
+  font-size: 10pt;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.maclike-cc-mac .maclike-cc-row .quick-toggle-subtitle,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-subtitle {
+  font-size: 8.5pt;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.maclike-cc-mac .maclike-cc-row .quick-toggle-menu-button,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-menu-button {
+  padding: 0 6px;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.maclike-cc-mac .maclike-cc-row .quick-toggle-menu-button:hover,
+.maclike-cc-mac .maclike-cc-wide .quick-toggle-menu-button:hover {
+  color: #ffffff !important;
+}
+
+/* Small square tiles: the icon above a short name. */
+.maclike-cc-mac .maclike-cc-tile,
+.maclike-cc-mac .maclike-cc-tile .quick-toggle {
+  min-height: 0;
+  min-width: 0;
+}
+
+.maclike-cc-mac .maclike-cc-tile .quick-toggle > StBoxLayout,
+.maclike-cc-mac .maclike-cc-tile.quick-toggle > StBoxLayout {
+  padding: 8px 4px;
+  spacing: 5px;
+}
+
+.maclike-cc-mac .maclike-cc-tile .quick-toggle-title {
+  font-size: 8pt;
+  font-weight: normal;
+  color: #ffffff;
+}
+
+/* Slider modules, like Display and Sound. */
+.maclike-cc-mac .maclike-cc-module-title {
+  font-size: 10pt;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.maclike-cc-mac .maclike-cc-slider {
+  background-color: transparent !important;
+  padding: 0 !important;
+  min-height: 0;
+}
+
+.maclike-cc-mac .maclike-cc-slider .slider-bin {
+  padding: 4px 2px;
+}
+
+.maclike-cc-mac .maclike-cc-slider .slider {
+  height: 22px;
+  color: #ffffff;
+  -barlevel-height: 22px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.18);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.92);
+  -slider-handle-radius: 11px;
+}
+
+.maclike-cc-mac .maclike-cc-slider .quick-toggle-menu-button,
+.maclike-cc-mac .maclike-cc-slider .icon-button {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* The system row (battery, settings, lock, power) sits at the bottom. */
+.maclike-cc-mac .quick-settings-system-item .icon-button {
+  background-color: rgba(255, 255, 255, 0.10);
+}
+
+/* ---- Notification Center widgets of our own ------------------------------- */
+
+.maclike-nc-widget {
+  padding: 12px 16px;
+  spacing: 8px;
+  border-radius: 20px;
+  background-color: rgba(44, 44, 48, 0.55);
+}
+
+.maclike-nc-widget-title {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: bold;
+  font-size: 0.85em;
+}
+
+.maclike-nc-widget-list { spacing: 6px; }
+
+.maclike-nc-widget-row { spacing: 10px; }
+
+.maclike-nc-widget-icon { icon-size: 16px; }
+
+.maclike-nc-widget-name {
+  min-width: 64px;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.maclike-nc-widget-value {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.9em;
+  font-feature-settings: "tnum";
+}
+
+.maclike-nc-widget-empty {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.maclike-nc-meter {
+  height: 6px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.maclike-nc-meter-fill {
+  height: 6px;
+  border-radius: 3px;
+  background-color: #0a84ff;
+}
+
+.maclike-nc-clock-date {
+  color: #ff453a;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.maclike-nc-clock-time {
+  font-size: 3em;
+  font-weight: 300;
+  font-feature-settings: "tnum";
 }
