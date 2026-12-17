@@ -954,8 +954,11 @@ ${scope} .maclike-cc-row .quick-toggle {
             actor.destroy();
         this._decorations = null;
         this._card = null;
-        for (const item of this._watchedItems ?? [])
+        for (const item of this._watchedItems ?? []) {
             item.menu?.actor?.remove_style_class_name('maclike-cc-mac-menu');
+            if (item.menu?.actor)
+                item.menu.actor.translation_y = 0;
+        }
         this._submenus?.undo();
         this._submenus = null;
         for (const header of this._reactiveHeaders ?? [])
