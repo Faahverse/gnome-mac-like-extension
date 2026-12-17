@@ -463,6 +463,100 @@
   background-color: rgba(0, 0, 0, 0.1);
 }
 
+/* The title row of an item's menu, like macOS: a back button, the name in
+   bold and a switch at the right (lib/macSubmenu.js). */
+.maclike-cc-mac-menu .quick-toggle-menu .header .title {
+  font-size: 11pt;
+}
+
+.maclike-cc-back {
+  padding: 5px;
+  margin: 0 6px 0 0;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.maclike-cc-back StIcon {
+  icon-size: 14px;
+}
+
+.maclike-cc-back:hover,
+.maclike-cc-back:focus {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.maclike-cc-back:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.maclike-cc-switch {
+  padding: 0 2px;
+  border-radius: 99px;
+}
+
+.maclike-cc-switch:focus {
+  box-shadow: inset 0 0 0 2px rgba(10, 132, 255, 0.9);
+}
+
+/* Networks and devices: a round icon, blue when connected, and the lock at
+   the right instead of a check mark. */
+.maclike-cc-mac-menu .maclike-mac-row .maclike-row-icon {
+  icon-size: 14px;
+  padding: 5px;
+  margin: 0 4px 0 0;
+  border-radius: 99px;
+  background-color: rgba(118, 118, 128, 0.42);
+  color: #ffffff;
+}
+
+.maclike-cc-mac-menu .maclike-mac-row.maclike-row-active .maclike-row-icon {
+  background-color: #0a84ff;
+  color: #ffffff;
+}
+
+.maclike-cc-mac-menu .maclike-mac-row .maclike-row-check {
+  icon-size: 1px;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.maclike-cc-mac-menu .maclike-mac-row .wireless-secure-icon {
+  icon-size: 12px;
+  margin: 0 4px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.maclike-light .maclike-cc-back {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.maclike-light .maclike-cc-back:hover,
+.maclike-light .maclike-cc-back:focus {
+  background-color: rgba(0, 0, 0, 0.07);
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.maclike-light .maclike-cc-back:active {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.maclike-light .maclike-cc-mac-menu .maclike-mac-row .maclike-row-icon {
+  background-color: rgba(0, 0, 0, 0.09);
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.maclike-light .maclike-cc-mac-menu .maclike-mac-row.maclike-row-active .maclike-row-icon {
+  background-color: #007aff;
+  color: #ffffff;
+}
+
+.maclike-light .maclike-cc-mac-menu .maclike-mac-row .wireless-secure-icon {
+  color: rgba(0, 0, 0, 0.45);
+}
+
 /* Modules: the connectivity card, tiles and slider modules. */
 .maclike-cc-mac .maclike-cc-card,
 .maclike-cc-mac .maclike-cc-module,

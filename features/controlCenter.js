@@ -32,6 +32,7 @@ import {CC_ITEMS, completeOrder} from '../lib/ccItems.js';
 import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {MacControlCenterLayout, Role} from '../lib/macCcLayout.js';
 import {MacIcons} from '../lib/macIcons.js';
+import {MacSubmenus} from '../lib/macSubmenu.js';
 import {syncQuickSettingsOverlay} from '../lib/qsOverlay.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
@@ -89,6 +90,17 @@ function findItem(qs, id) {
     if (id === 'battery')
         return qs._system?._systemItem?._powerToggle ?? null;
     return qs[SINGLE_ITEM_INDICATORS[id]]?.quickSettingsItems?.[0] ?? null;
+}
+
+// Items whose macOS-style menu gets an on/off switch in its title row.
+const SWITCH_IN_MENU = ['wifi', 'bluetooth', 'wired', 'vpn'];
+
+// Turns a Quick Settings item on or off, the way clicking it would.
+function flipItem(item) {
+    if (item.toggleMode)
+        item.checked = !item.checked;
+    else
+        item.emit('clicked', Clutter.BUTTON_PRIMARY);
 }
 
 function openSettingsPanel(panel) {
@@ -255,11 +267,7 @@ const ModuleButton = GObject.registerClass({
     }
 
     _flip() {
-        const item = this._item;
-        if (item.toggleMode)
-            item.checked = !item.checked;
-        else
-            item.emit('clicked', Clutter.BUTTON_PRIMARY);
+        flipItem(this._item);
     }
 
     // The menu whose list is shown: the item's own, or for Battery the
@@ -751,6 +759,17 @@ ${scope} .maclike-cc-row .quick-toggle {
                 if (open)
                     syncQuickSettingsOverlay(this._qs?.menu);
             });
+            // Like macOS: a back button, and a switch for items that turn on
+            // and off, in the menu's title row; macOS-style list rows.
+            this._submenus ??= new MacSubmenus();
+            const switchable = SWITCH_IN_MENU.some(id => findItem(this._qs, id) === item);
+            this._submenus.decorateHeader(item, switchable ? () => flipItem(item) : null);
+            this._signals.connect(item.menu, 'open-state-changed', (_m, open) => {
+                if (!open)
+                    return;
+                this._submenus?.decorateRows(item.menu);
+                this._macIcons?.watchTree(item.menu.box);
+            });
             // The menu covers the items, so its title takes you back to them.
             const header = item.menu._header;
             if (header && !header.reactive) {
@@ -937,6 +956,8 @@ ${scope} .maclike-cc-row .quick-toggle {
         this._card = null;
         for (const item of this._watchedItems ?? [])
             item.menu?.actor?.remove_style_class_name('maclike-cc-mac-menu');
+        this._submenus?.undo();
+        this._submenus = null;
         for (const header of this._reactiveHeaders ?? [])
             header.reactive = false;
         this._reactiveHeaders = null;
