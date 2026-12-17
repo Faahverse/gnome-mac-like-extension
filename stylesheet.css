@@ -88,6 +88,53 @@
   box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.24);
 }
 
+/* ---- Menu item hover in blurred menus -------------------------------------
+   GNOME marks the hovered item with a solid grey block. In a blurred menu it
+   is a see-through tint instead, so the blur shows through the highlight. */
+
+.maclike-blurred-popup .popup-menu-item:hover,
+.maclike-blurred-popup .popup-menu-item:focus,
+.maclike-blurred-popup .popup-menu-item:selected,
+.maclike-blurred-popup .popup-menu-item:checked {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.maclike-blurred-popup .popup-menu-item:active,
+.maclike-blurred-popup .popup-menu-item:active:hover,
+.maclike-blurred-popup .popup-menu-item:active:focus {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.maclike-blurred-popup .popup-sub-menu {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.maclike-blurred-popup .popup-sub-menu .popup-menu-item:hover,
+.maclike-blurred-popup .popup-sub-menu .popup-menu-item:focus,
+.maclike-blurred-popup .popup-sub-menu .popup-menu-item:selected {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.maclike-light .maclike-blurred-popup .popup-menu-item:hover,
+.maclike-light .maclike-blurred-popup .popup-menu-item:focus,
+.maclike-light .maclike-blurred-popup .popup-menu-item:selected,
+.maclike-light .maclike-blurred-popup .popup-menu-item:checked,
+.maclike-light .maclike-blurred-popup .popup-sub-menu .popup-menu-item:hover,
+.maclike-light .maclike-blurred-popup .popup-sub-menu .popup-menu-item:focus,
+.maclike-light .maclike-blurred-popup .popup-sub-menu .popup-menu-item:selected {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.maclike-light .maclike-blurred-popup .popup-menu-item:active,
+.maclike-light .maclike-blurred-popup .popup-menu-item:active:hover,
+.maclike-light .maclike-blurred-popup .popup-menu-item:active:focus {
+  background-color: rgba(0, 0, 0, 0.14);
+}
+
+.maclike-light .maclike-blurred-popup .popup-sub-menu {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
 /* ---- Quick Settings, like Control Center ---------------------------------- */
 
 .maclike-qs.quick-settings {

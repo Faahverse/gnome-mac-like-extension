@@ -15,6 +15,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - Live, rounded blur behind Quick Settings, the calendar, every other top bar and right-click menu, notification banners, Alt+Tab and other switchers, and the volume and brightness pop-ups.
 - Separate strength (sigma), brightness and tint opacity for the top bar, the dock and the overview. The dock tint is dark or light with the system style. Each part can be switched off.
 - Control Center, Notification Center, notification banners and every other menu share one blur strength, brightness and tint, so they all look the same.
+- In blurred menus, the hovered item is a see-through tint instead of GNOME's solid grey block, so the blur shows through it.
 
 **Top bar**
 - Stops menus switching when you hover another top bar button while a menu is open. Keyboard navigation (arrow keys) still moves between menus.
