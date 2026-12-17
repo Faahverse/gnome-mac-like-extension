@@ -81,6 +81,13 @@
   border-radius: 7px;
 }
 
+/* The clock draws its own highlight inside the button, so the button needs
+   no side padding of its own, whatever the padding setting says. */
+#panel.maclike-topbar .panel-button.clock-display {
+  -natural-hpadding: 0;
+  -minimum-hpadding: 0;
+}
+
 #panel.maclike-topbar .panel-button:active,
 #panel.maclike-topbar .panel-button:checked,
 #panel.maclike-topbar .panel-button:active:hover,
