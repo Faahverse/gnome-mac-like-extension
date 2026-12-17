@@ -21,6 +21,9 @@ export class PanelStyleFeature extends Feature {
 
     enable() {
         this._styled = [];
+        // Top bar items get a macOS-style rounded highlight while their menu
+        // is open (see #panel.maclike-topbar in stylesheet.css).
+        Main.panel.add_style_class_name('maclike-topbar');
         const area = Main.panel.statusArea;
         this._restyle(area.quickSettings?.menu?.box, 'maclike-qs');
         // The Notification Center layout has no panel behind its cards.
@@ -29,6 +32,7 @@ export class PanelStyleFeature extends Feature {
     }
 
     disable() {
+        Main.panel.remove_style_class_name('maclike-topbar');
         for (const {box, styleClass, oldStyle} of this._styled ?? []) {
             box.remove_style_class_name('maclike-panel');
             box.remove_style_class_name(styleClass);

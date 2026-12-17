@@ -43,6 +43,19 @@
   box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.25);
 }
 
+/* Top bar items: a rounded rectangle, not a pill, marks the item whose menu
+   is open, like the menu bar in macOS. */
+#panel.maclike-topbar .panel-button {
+  border-radius: 7px;
+}
+
+#panel.maclike-topbar .panel-button:active,
+#panel.maclike-topbar .panel-button:checked,
+#panel.maclike-topbar .panel-button:active:hover,
+#panel.maclike-topbar .panel-button:checked:hover {
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.24);
+}
+
 /* ---- Quick Settings, like Control Center ---------------------------------- */
 
 .maclike-qs.quick-settings {
@@ -462,9 +475,11 @@
   color: #ffffff;
 }
 
+/* macOS draws no hover box on modules: the tile keeps its colour and only
+   the round icon reacts (see below). */
 .maclike-cc-mac .maclike-cc-wide:hover,
 .maclike-cc-mac .maclike-cc-tile:hover {
-  background-color: rgba(255, 255, 255, 0.16) !important;
+  background-color: rgba(255, 255, 255, 0.10) !important;
 }
 
 .maclike-cc-mac .maclike-cc-wide:focus,
@@ -498,7 +513,7 @@
 }
 
 .maclike-cc-mac .maclike-cc-row:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: transparent !important;
 }
 
 .maclike-cc-mac .maclike-cc-row .quick-toggle > StBoxLayout,
@@ -520,8 +535,20 @@
   icon-size: 16px;
   padding: 7px;
   border-radius: 99px;
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(118, 118, 128, 0.42);
   color: #ffffff;
+}
+
+/* Hover lifts the circle a little; pressing darkens it, as on macOS. */
+.maclike-cc-mac .quick-toggle:hover .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-row:hover .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-wide:hover .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-tile:hover .quick-toggle-icon {
+  background-color: rgba(138, 138, 148, 0.52);
+}
+
+.maclike-cc-mac .quick-toggle:active .quick-toggle-icon {
+  background-color: rgba(98, 98, 108, 0.6);
 }
 
 .maclike-cc-mac .quick-toggle:checked .quick-toggle-icon,
@@ -529,6 +556,18 @@
 .maclike-cc-mac .quick-menu-toggle:checked .quick-toggle-icon {
   background-color: #0a84ff;
   color: #ffffff;
+}
+
+.maclike-cc-mac .quick-toggle:checked:hover .quick-toggle-icon,
+.maclike-cc-mac .quick-toggle-has-menu:checked:hover .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-row:hover .quick-toggle:checked .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-wide:hover .quick-toggle:checked .quick-toggle-icon,
+.maclike-cc-mac .maclike-cc-tile:hover .quick-toggle:checked .quick-toggle-icon {
+  background-color: #2492ff;
+}
+
+.maclike-cc-mac .quick-toggle:checked:active .quick-toggle-icon {
+  background-color: #0071e3;
 }
 
 .maclike-cc-mac .maclike-cc-row .quick-toggle-title,
@@ -852,7 +891,7 @@
 
 .maclike-light .maclike-cc-mac .maclike-cc-wide:hover,
 .maclike-light .maclike-cc-mac .maclike-cc-tile:hover {
-  background-color: rgba(255, 255, 255, 0.75) !important;
+  background-color: rgba(255, 255, 255, 0.55) !important;
 }
 
 .maclike-light .maclike-cc-mac .maclike-cc-row,
@@ -863,21 +902,44 @@
 }
 
 .maclike-light .maclike-cc-mac .maclike-cc-row:hover {
-  background-color: rgba(0, 0, 0, 0.05) !important;
+  background-color: transparent !important;
 }
 
 .maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-icon,
 .maclike-light .maclike-cc-mac .maclike-cc-wide .quick-toggle-icon,
 .maclike-light .maclike-cc-mac .maclike-cc-tile .quick-toggle-icon {
-  background-color: rgba(0, 0, 0, 0.08);
+  background-color: rgba(0, 0, 0, 0.09);
   color: rgba(0, 0, 0, 0.85);
+}
+
+.maclike-light .maclike-cc-mac .quick-toggle:hover .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-row:hover .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-wide:hover .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-tile:hover .quick-toggle-icon {
+  background-color: rgba(0, 0, 0, 0.13);
+}
+
+.maclike-light .maclike-cc-mac .quick-toggle:active .quick-toggle-icon {
+  background-color: rgba(0, 0, 0, 0.18);
 }
 
 .maclike-light .maclike-cc-mac .quick-toggle:checked .quick-toggle-icon,
 .maclike-light .maclike-cc-mac .quick-toggle-has-menu:checked .quick-toggle-icon,
 .maclike-light .maclike-cc-mac .quick-menu-toggle:checked .quick-toggle-icon {
-  background-color: #0a84ff;
+  background-color: #007aff;
   color: #ffffff;
+}
+
+.maclike-light .maclike-cc-mac .quick-toggle:checked:hover .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .quick-toggle-has-menu:checked:hover .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-row:hover .quick-toggle:checked .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-wide:hover .quick-toggle:checked .quick-toggle-icon,
+.maclike-light .maclike-cc-mac .maclike-cc-tile:hover .quick-toggle:checked .quick-toggle-icon {
+  background-color: #1a86ff;
+}
+
+.maclike-light .maclike-cc-mac .quick-toggle:checked:active .quick-toggle-icon {
+  background-color: #0062cc;
 }
 
 .maclike-light .maclike-cc-mac .maclike-cc-row .quick-toggle-title,
