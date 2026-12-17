@@ -169,6 +169,12 @@
       <summary>Space between top bar buttons</summary>
       <description>Gap, in pixels, between the buttons in the top bar, for example between Quick Settings and the clock. 0 keeps GNOME's spacing.</description>
     </key>
+    <key name="panel-button-padding" type="i">
+      <range min="0" max="16"/>
+      <default>6</default>
+      <summary>Padding inside top bar buttons</summary>
+      <description>Space, in pixels, on each side of a top bar button's icon or text. Smaller values bring the status icons closer together, like the macOS menu bar. 12 keeps GNOME's padding.</description>
+    </key>
 
     <!-- Look -->
     <key name="macos-style-panels" type="b">

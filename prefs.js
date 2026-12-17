@@ -59,6 +59,9 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         topBar.add(spinRow(settings, 'panel-button-spacing',
             _('Space between buttons'), _('In pixels, for example between Quick Settings and the clock'),
             0, 32, 1, 0));
+        topBar.add(spinRow(settings, 'panel-button-padding',
+            _('Padding inside buttons'), _('In pixels on each side; smaller brings the icons closer. GNOME uses 12'),
+            0, 16, 1, 0));
         page.add(topBar);
 
         const center = new Adw.PreferencesGroup({title: _('Notification Center')});

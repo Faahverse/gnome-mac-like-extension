@@ -75,6 +75,12 @@
   border-radius: 7px;
 }
 
+/* The clock draws its highlight on an inner label, fully rounded by GNOME;
+   round it like the other top bar buttons. */
+#panel.maclike-topbar .panel-button.clock-display .clock {
+  border-radius: 7px;
+}
+
 #panel.maclike-topbar .panel-button:active,
 #panel.maclike-topbar .panel-button:checked,
 #panel.maclike-topbar .panel-button:active:hover,
