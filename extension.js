@@ -5,6 +5,7 @@
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {ActivitiesButtonFeature} from './features/activitiesButton.js';
 import {BlurFeature} from './features/blur.js';
 import {GlassFeature} from './features/glass.js';
 import {ClockPositionFeature} from './features/clockPosition.js';
@@ -26,6 +27,7 @@ export default class MacLikeShellExtension extends Extension {
             new ClockPositionFeature(this._settings),
             new ControlCenterFeature(this._settings),
             new PanelSpacingFeature(this._settings),
+            new ActivitiesButtonFeature(this._settings),
             new PanelStyleFeature(this._settings),
             new GlassFeature(this._settings),
             new NotificationCenterFeature(this._settings),

@@ -19,6 +19,7 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 **Top bar**
 - Stops menus switching when you hover another top bar button while a menu is open. Keyboard navigation (arrow keys) still moves between menus.
 - Optional macOS clock position: moves the clock to the right edge, so the calendar and notifications open on the right like Notification Center.
+- Optionally hides the Activities button on the left; the overview still opens with the Super key, the hot corner or a gesture.
 - Adjustable space between top bar buttons, such as Quick Settings and the clock.
 - Adjustable padding inside each top bar button (6 pixels by default, GNOME uses 12), so the status icons sit closer together like the macOS menu bar.
 - The open or hovered item, the clock included, is marked with the same rounded rectangle.

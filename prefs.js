@@ -53,6 +53,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         topBar.add(switchRow(settings, 'disable-menu-switching',
             _('Disable menu switching on hover'),
             _('While a menu is open, hovering another top bar button does not open its menu')));
+        topBar.add(switchRow(settings, 'hide-activities-button',
+            _('Hide the Activities button'), _('The overview still opens with the Super key or the hot corner')));
         topBar.add(comboRow(settings, 'clock-position', _('Clock position'),
             _('On the right, the notification panel opens on the right like macOS'),
             [['center', _('Center')], ['right', _('Right, like macOS')]]));
