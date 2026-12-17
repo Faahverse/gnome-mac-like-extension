@@ -137,6 +137,9 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
             title: _('Item style'),
             description: _('For the macOS layout'),
         });
+        general.add(switchRow(settings, 'control-center-mac-icons',
+            _('macOS-like icons'),
+            _('Draws Wi-Fi, Bluetooth, sound and the other items with icons like macOS')));
         look.add(spinRow(settings, 'control-center-item-radius',
             _('Corner radius'), _('In pixels'), 0, 30, 1, 0));
         look.add(spinRow(settings, 'control-center-item-shadow',

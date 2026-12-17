@@ -31,6 +31,7 @@ import {
 import {CC_ITEMS, completeOrder} from '../lib/ccItems.js';
 import {DynamicStylesheet} from '../lib/dynamicStyle.js';
 import {MacControlCenterLayout, Role} from '../lib/macCcLayout.js';
+import {MacIcons} from '../lib/macIcons.js';
 import {syncQuickSettingsOverlay} from '../lib/qsOverlay.js';
 import {Feature} from '../lib/feature.js';
 import {SignalManager} from '../lib/signals.js';
@@ -345,6 +346,7 @@ export class ControlCenterFeature extends Feature {
         'control-center-layout',
         'control-center-item-radius', 'control-center-item-shadow',
         'control-center-spacing', 'control-center-padding',
+        'control-center-mac-icons',
     ];
 
     constructor(settings) {
@@ -401,6 +403,8 @@ export class ControlCenterFeature extends Feature {
         this._restoreGrid();
         this._restoreIndicators();
         this._restoreIcons();
+        this._macIcons?.unwatchAll();
+        this._macIcons = null;
         this._qs = null;
     }
 
@@ -447,6 +451,27 @@ export class ControlCenterFeature extends Feature {
             for (const id of [...new Set(topBar)])
                 this._addModule(id);
         }
+
+        if (this.settings.get_boolean('control-center-mac-icons'))
+            this._useMacIcons();
+    }
+
+    // macOS-like icons inside Control Center and the top bar item menus.
+    // Rows such as networks come and go, so look again whenever one opens.
+    _useMacIcons() {
+        const dir = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent()
+            .get_child('icons');
+        this._macIcons = new MacIcons(dir);
+        const watchMenu = menu => {
+            this._macIcons?.watchTree(menu.box);
+            this._signals.connect(menu, 'open-state-changed', (_m, open) => {
+                if (open)
+                    this._macIcons?.watchTree(menu.box);
+            });
+        };
+        watchMenu(this._qs.menu);
+        for (const button of this._buttons)
+            watchMenu(button.menu);
     }
 
     // --- top bar menus ---

@@ -278,6 +278,11 @@
       <summary>Quick Settings layout</summary>
       <description>macos arranges Quick Settings like Control Center in macOS Big Sur to Sequoia; gnome keeps GNOME's grid.</description>
     </key>
+    <key name="control-center-mac-icons" type="b">
+      <default>true</default>
+      <summary>macOS-like icons in Control Center</summary>
+      <description>Shows the extension's own macOS-like icons for Wi-Fi, Bluetooth, sound and the other items in Control Center and the top bar item menus.</description>
+    </key>
     <key name="control-center-item-radius" type="i">
       <range min="0" max="30"/>
       <default>12</default>
