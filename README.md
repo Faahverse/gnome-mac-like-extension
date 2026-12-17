@@ -10,7 +10,8 @@ Supports GNOME Shell 46, 47, 48, 49, 50 and 51.
 - Top bar and dock: choose **static** blur (a blurred copy of the wallpaper lined up behind them, cheap and the default, as in Blur my Shell) or **dynamic** blur (blurs whatever is behind them, windows included).
 - Docks: Dash to Dock and Ubuntu Dock, with an optional glass background. The blur follows the dock when it moves or is rebuilt.
 - Overview and app grid: blurred wallpaper behind them. The top bar blur fades out in the overview.
-- App folders.
+- App grid and folders: folder tiles and the open folder get the shared glass blur, and app icons get a soft glass highlight on hover.
+- Overview search results: each group of results sits on the shared blurred glass. It stays dark in the light style, because the overview keeps white text.
 - Live, rounded blur behind Quick Settings, the calendar, every other top bar and right-click menu, notification banners, Alt+Tab and other switchers, and the volume and brightness pop-ups.
 - Separate strength (sigma), brightness and tint opacity for the top bar, the dock and the overview. The dock tint is dark or light with the system style. Each part can be switched off.
 - Control Center, Notification Center, notification banners and every other menu share one blur strength, brightness and tint, so they all look the same.
@@ -129,10 +130,10 @@ Tested on GNOME Shell 50.1 and 51.0 (this version), and 46.0 (an earlier version
 
 Not tested:
 - This version on GNOME 46 to 49. The blur code uses only APIs that exist in 46, 50 and 51, so they should work, but they haven't been run.
-- Dash to Dock itself (Ubuntu Dock is built from the same code), app folders, switchers and volume pop-ups were not checked on screen.
+- Dash to Dock itself (Ubuntu Dock is built from the same code), switchers and volume pop-ups were not checked on screen.
 - A real GPU, multiple monitors and HiDPI scaling.
 - Changing the style in the Settings app itself. The switch was made with the same setting Settings changes (color-scheme), from the command line.
-- Light style with other menus beyond Control Center and Notification Center, and with app folders and the overview, on screen.
+- Light style with other menus beyond Control Center and Notification Center, on screen.
 - Dragging with a real mouse in the settings window. The code behind each drop was run directly, but no drag was done by hand.
 - Right-clicking a small tile to open its menu.
 - Scrolling with a real mouse wheel or touchpad. The scrolling was checked with a simulated wheel.

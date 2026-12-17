@@ -36,6 +36,32 @@
   background-color: rgba(40, 40, 44, 0.45);
 }
 
+/* App grid: hovering an app or folder shows frosted glass, not a solid grey
+   square, and folder tiles are glass over a live blur (blur.js). */
+.maclike-glass-grid .overview-tile:hover,
+.maclike-glass-grid .grid-search-result:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.maclike-glass-grid .overview-tile:active,
+.maclike-glass-grid .overview-tile:active:hover,
+.maclike-glass-grid .grid-search-result:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.maclike-glass-grid .app-folder.maclike-blurred-folder-icon {
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.maclike-glass-grid .app-folder.maclike-blurred-folder-icon:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.maclike-glass-grid .app-folder.maclike-blurred-folder-icon:active {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
 /* ---- macOS-style panels: shared ------------------------------------------ */
 
 .maclike-panel {
@@ -841,9 +867,8 @@
    above light glass and dark text instead. The glass tint itself is in
    glass.js. */
 
-.maclike-light .maclike-blurred-folder.app-folder-dialog {
-  background-color: rgba(246, 246, 248, 0.55);
-}
+/* The open app folder keeps dark glass in the light style too: the overview
+   keeps white text in both styles. */
 
 .maclike-light .maclike-panel {
   border: 1px solid rgba(0, 0, 0, 0.08);

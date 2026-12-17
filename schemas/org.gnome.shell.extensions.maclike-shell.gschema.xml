@@ -142,6 +142,11 @@
       <summary>Blur on-screen displays</summary>
       <description>Puts a live blur behind the volume and brightness pop-ups.</description>
     </key>
+    <key name="blur-search" type="b">
+      <default>true</default>
+      <summary>Blur search results</summary>
+      <description>Puts a live blur behind the cards of search results in the overview, with the same tint as menus.</description>
+    </key>
 
     <!-- Top bar -->
     <key name="disable-menu-switching" type="b">

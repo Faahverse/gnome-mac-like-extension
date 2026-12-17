@@ -8,8 +8,8 @@
 //   blurred background is already behind it.
 // - Overview and app grid: a blurred, darkened copy of the wallpaper.
 // - App folders, menus, Quick Settings, the calendar panel, notification
-//   banners, the Alt+Tab switcher and on-screen displays: live blur behind
-//   them, cut to their rounded corners.
+//   banners, the Alt+Tab switcher, on-screen displays and the overview's
+//   search result cards: live blur behind them, cut to their rounded corners.
 //
 // The blur itself is written for this extension (lib/blurEffect.js and
 // lib/staticBlur.js); no code is taken from Blur my Shell.
@@ -60,6 +60,7 @@ export class BlurFeature extends Feature {
         'blur-notifications',
         'blur-switchers',
         'blur-osd',
+        'blur-search',
     ];
 
     constructor(settings) {
@@ -70,7 +71,7 @@ export class BlurFeature extends Feature {
         const s = this.settings;
         return ['blur-panel', 'blur-overview', 'blur-dock', 'blur-app-folders',
             'blur-popups', 'blur-menus', 'blur-notifications', 'blur-switchers',
-            'blur-osd'].some(key => s.get_boolean(key));
+            'blur-osd', 'blur-search'].some(key => s.get_boolean(key));
     }
 
     enable() {
@@ -96,6 +97,7 @@ export class BlurFeature extends Feature {
             ['blur-notifications', () => this._blurBanners()],
             ['blur-switchers', () => this._blurSwitchers()],
             ['blur-osd', () => this._blurOsd()],
+            ['blur-search', () => this._blurSearch()],
         ];
         // One part failing (say, a shell version without the actor it needs)
         // should not take the other parts down with it.
@@ -397,6 +399,7 @@ export class BlurFeature extends Feature {
                 return original.apply(this, args);
             };
         });
+        this._blurAppGrid();
     }
 
     _blurAppFolder(dialog) {
@@ -407,6 +410,37 @@ export class BlurFeature extends Feature {
         this._noOffscreen(box);
         this._addLiveBlur(box, this._shellParams('overview'));
         this._addStyle(box, 'maclike-blurred-folder');
+        // Hover on the apps inside takes the same glass as the app grid.
+        this._addStyle(dialog, 'maclike-glass-grid');
+    }
+
+    // The app grid: folder tiles get a live blur and glass instead of a solid
+    // grey square, and hovering an app shows glass (see .maclike-glass-grid
+    // in stylesheet.css). Folders can be made or removed at any time, so
+    // look again each time the overview opens.
+    _blurAppGrid() {
+        const appDisplay = Main.overview?._overview?._controls?._appDisplay;
+        if (!appDisplay)
+            return;
+        this._addStyle(appDisplay, 'maclike-glass-grid');
+        const blurFolders = () => {
+            if (!this._effects)
+                return;
+            const walk = actor => {
+                for (const child of actor.get_children()) {
+                    if (child.has_style_class_name?.('app-folder')) {
+                        this._addLiveBlur(child, this._shellParams('overview'));
+                        this._addStyle(child, 'maclike-blurred-folder-icon');
+                    } else {
+                        walk(child);
+                    }
+                }
+            };
+            walk(appDisplay);
+        };
+        blurFolders();
+        this._signals.connect(Main.overview, 'showing', blurFolders);
+        this._signals.connect(appDisplay, 'view-loaded', blurFolders);
     }
 
     // --- Quick Settings and the calendar panel ----------------------------------
@@ -483,6 +517,38 @@ export class BlurFeature extends Feature {
                 return shown;
             };
         });
+    }
+
+    // --- search results in the overview ------------------------------------------
+
+    _blurSearch() {
+        const view = Main.overview?.searchController?._searchResults;
+        const content = view?._content;
+        if (!content) {
+            console.warn('[Mac-Like Shell] Overview search results not found; their blur is off.');
+            return;
+        }
+        // The results fade in when a search starts; the blur needs to see the
+        // screen, not a fading copy of the results.
+        this._noOffscreen(view);
+        const blurCard = card => {
+            this._addLiveBlur(card, this._popupParams);
+            this._addStyle(card, 'maclike-blurred-search');
+        };
+        // Each app's results sit in a rounded card. GNOME makes a section
+        // for each search provider, so look in new sections too.
+        const blurSection = section => {
+            const find = actor => {
+                if (actor.has_style_class_name?.('search-section-content')) {
+                    blurCard(actor);
+                    return;
+                }
+                actor.get_children().forEach(find);
+            };
+            find(section);
+        };
+        content.get_children().forEach(blurSection);
+        this._signals.connect(content, 'child-added', (_c, child) => blurSection(child));
     }
 
     // --- on-screen displays (volume, brightness) ---------------------------------

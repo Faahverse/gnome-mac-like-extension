@@ -260,7 +260,8 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
 
         const overview = new Adw.PreferencesGroup({title: _('Overview')});
         overview.add(switchRow(settings, 'blur-overview', _('Overview and app grid'), null));
-        overview.add(switchRow(settings, 'blur-app-folders', _('App folders'), null));
+        overview.add(switchRow(settings, 'blur-app-folders', _('App grid and folders'),
+            _('Folder tiles, app hover and the open folder')));
         overview.add(spinRow(settings, 'overview-tint-opacity',
             _('Tint opacity'), _('A dark tint over the blurred background. 0 shows only the blur.'), 0, 1, 0.05, 2));
         strength(overview, 'overview');
@@ -276,6 +277,7 @@ export default class MacLikeShellPreferences extends ExtensionPreferences {
         popups.add(switchRow(settings, 'blur-notifications', _('Notification banners'), null));
         popups.add(switchRow(settings, 'blur-switchers', _('Alt+Tab switcher'), null));
         popups.add(switchRow(settings, 'blur-osd', _('Volume and brightness pop-ups'), null));
+        popups.add(switchRow(settings, 'blur-search', _('Search results in the overview'), null));
         popups.add(spinRow(settings, 'popup-sigma',
             _('Strength'), _('Blur sigma, in pixels'), 0, 100, 1, 0));
         popups.add(spinRow(settings, 'popup-brightness',

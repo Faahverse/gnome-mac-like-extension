@@ -183,6 +183,9 @@ export class GlassFeature extends Feature {
         const {base, hover, active, stacked, border} =
             glassColors(this.settings.get_double('panel-opacity'), light);
         const radius = this.settings.get_int('panel-corner-radius');
+        // The overview keeps white text in both styles, so the search
+        // result cards keep dark glass in both.
+        const search = glassColors(this.settings.get_double('panel-opacity'), false);
         const tint = key => this.settings.get_double(key).toFixed(2);
         // The dock's glass is dark or light with the system style. The top
         // bar and the overview keep white text in both styles, so their tint
@@ -217,6 +220,12 @@ ${POPUPS.join(',\n')} {
 .maclike-blurred-popup.message:hover,
 .maclike-blurred-popup.notification-banner:hover {
   background-color: ${hover};
+}
+
+/* Overview search results: the shared glass, always dark. */
+.maclike-blurred-search.search-section-content {
+  background-color: ${search.base} !important;
+  border-color: ${search.border};
 }
 
 ${PANELS.join(',\n')} {
